@@ -3,7 +3,7 @@ import {useState} from "react";
 
 export default function DeviceForm({
                                        onAdd,
-    onCancel,
+    onCancel, errors,
 }) {
     const [formData, setFormData] = useState({
         name: "",
@@ -26,7 +26,7 @@ export default function DeviceForm({
 
     return (
         <form onSubmit={handleSubmit} className="panel" aria-label="Register device">
-            <p>
+            <div>
                 <label htmlFor="device-name">
                     Device name{" "}
                     <input
@@ -37,12 +37,14 @@ export default function DeviceForm({
                         onChange={handleChange}
                     />
                 </label>
-            </p>
-            <p>
-                <label>
+                {errors.name && <p className="error">{errors.name}</p>}
+            </div>
+            <div>
+                <label htmlFor="device-platform">
                     Operating system{" "}
                     <select
                         name="platform"
+                        id="device-platform"
                         value={formData.platform}
                         onChange={handleChange}
                     >
@@ -51,17 +53,20 @@ export default function DeviceForm({
                         ))}
                     </select>
                 </label>
-            </p>
-            <p>
-                <label>
+                {errors.platform && <p className="error">{errors.platform}</p>}
+            </div>
+            <div>
+                <label htmlFor="device-active">
                     <input
                         type="checkbox"
                         name="isActive"
+                        id="device-active"
                         checked={formData.isActive}
                         onChange={handleChange}
                     /> Active
                 </label>
-            </p>
+                {errors.isActive && <p className="error">{errors.isActive}</p>}
+            </div>
             <div className="actions">
                 <button type="submit">Add device</button>
                 <button type="button"
