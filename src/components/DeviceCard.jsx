@@ -4,35 +4,58 @@ export default function DeviceCard({device, deleteDevice, editDevice}) {
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
 
-    function handleSaveClick() {
-        const newName = draftName.trim()
-        if (newName === "") {
-            handleCancelClick()
-            return;
+    const [nameError, setNameError] = useState("");
+
+    function handleSave() {
+        const error = editDevice(device.id, draftName);
+        setNameError(error);
+        if (!error) {
+            setIsEditing(false);
         }
-        editDevice(device.id, newName);
-        setDraftName(newName);
+    }
+
+    function handleCancel() {
+        setNameError("");
         setIsEditing(false);
     }
 
-    function handleCancelClick() {
+    function handleEdit() {
         setDraftName(device.name);
-        setIsEditing(false);
+        setIsEditing(true);
     }
 
     return (
         <article className="device-card">
-            {isEditing ?
-                <input className='name-input' type="text" value={draftName} autoFocus onBlur={handleSaveClick}
-                       onKeyDown={(e) => {
-                           if (e.key === 'Enter') handleSaveClick()
-                           if (e.key === 'Escape') handleCancelClick()
-                       }}
-                       onChange={(e) =>
-                           setDraftName(e.target.value)}/> : <h2>{device.name}</h2>}
+            {isEditing ? (
+                <>
+                    <input
+                        className="name-input"
+                        type="text"
+                        aria-label="Device name"
+                        aria-invalid={Boolean(nameError)}
+                        aria-describedby={nameError ? `edit-name-error-${device.id}` : undefined}
+                        value={draftName}
+                        autoFocus
+                        onBlur={handleSave}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter") handleSave();
+                            if (event.key === "Escape") handleCancel();
+                        }}
+                        onChange={(event) => {
+                            setDraftName(event.target.value);
+                            setNameError("");
+                        }}
+                    />
+                    {nameError && (
+                        <span className="field-error" id={`edit-name-error-${device.id}`} role="alert">
+                            {nameError}
+                        </span>
+                    )}
+                </>
+            ) : <h2>{device.name}</h2>}
             <p>Platform: {device.platform}</p>
             <div className='actions'>
-                <button disabled={isEditing} onClick={() => setIsEditing(true)}>Edit</button>
+                <button disabled={isEditing} onClick={handleEdit}>Edit</button>
                 <button className='danger' onClick={() => deleteDevice(device.id)}>Delete</button>
             </div>
         </article>

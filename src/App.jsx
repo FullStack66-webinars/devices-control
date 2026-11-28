@@ -3,14 +3,21 @@ import './App.css'
 import DeviceList from "./components/DeviceList.jsx";
 import {initialDevices} from "./data/devices.js";
 import DeviceForm  from "./components/DeviceForm.jsx";
-import {validateDeviceName} from "./utils/deviceValidation.js";
+import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
 
 
 function App() {
     const [devices, setDevices] = useState(initialDevices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     function editDevice(id, newName) {
-        setDevices(prev => prev.map(device => (device.id === id ? {...device, name: newName} : device)));
+        const error = validateDeviceName(newName, devices, id);
+        if (error) {
+            return error;
+        }
+
+        const name = newName.trim();
+        setDevices(prev => prev.map(device => (device.id === id ? {...device, name} : device)));
+        return "";
     }
 
     function deleteDevice(id) {
@@ -18,17 +25,20 @@ function App() {
     }
 
     function addDevice(deviceData) {
-       const errors = validateDeviceName(deviceData, devices);
-       if (!Object.keys(errors).length>0) {
-           return errors;
-       }
-        const newDevice=
-            {
+        const errors = validateDevice(deviceData, devices);
+        if (Object.keys(errors).length > 0) {
+            return errors;
+        }
+
+        const newDevice = {
             id: crypto.randomUUID(),
-            ...deviceData,
-        } ;
+            name: deviceData.name.trim(),
+            platform: deviceData.platform,
+            isActive: deviceData.isActive,
+        };
         setDevices(prev => [...prev, newDevice]);
         setIsFormOpen(false);
+        return errors;
     }
 
   return (
