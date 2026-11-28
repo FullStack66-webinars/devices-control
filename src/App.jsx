@@ -10,13 +10,13 @@ function App() {
     const [devices, setDevices] = useState(initialDevices);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
-    function editDevice(id, newName, newPlatform) {
+    function editDevice(id, newName, newPlatform, newIsActive) {
         const currentDevice = devices.find(device => device.id === id);
 
         const errors = validateDevice({
             name: newName,
             platform: newPlatform,
-            isActive: currentDevice.isActive
+            isActive: newIsActive
         }, devices, currentDevice.id)
 
         if(Object.keys(errors).length !== 0) {
@@ -24,7 +24,8 @@ function App() {
         }
 
         setDevices(prev =>
-            prev.map(device => (device.id === id ? {...device, name: newName, platform: newPlatform} : device)));
+            prev.map(device => (device.id === id ?
+                {...device, name: newName, platform: newPlatform, isActive: newIsActive} : device)));
 
         return {}
     }

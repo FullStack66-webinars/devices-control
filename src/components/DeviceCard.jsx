@@ -5,6 +5,7 @@ export default function DeviceCard({device, deleteDevice, editDevice}) {
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
     const [draftPlatform, setDraftPlatform] = useState(device.platform);
+    const [draftIsActive, setDraftIsActive] = useState(device.isActive);
     const [errors, setErrors] = useState({});
 
     function handleSaveClick() {
@@ -14,22 +15,26 @@ export default function DeviceCard({device, deleteDevice, editDevice}) {
             handleCancelClick()
             return;
         }
-        const errorMessage = editDevice(device.id, newName, draftPlatform);
+        const errorMessage = editDevice(device.id, newName, draftPlatform, draftIsActive);
         if (Object.keys(errorMessage).length !== 0) {
             setErrors(errorMessage)
             return;
         }
         setErrors({});
         setDraftName(newName);
+        setDraftIsActive(draftIsActive);
         setIsEditing(false);
     }
 
     function handleCancelClick() {
         setDraftName(device.name);
         setDraftPlatform(device.platform);
+        setDraftIsActive(device.isActive);
         setIsEditing(false);
         setErrors({})
     }
+
+    const classIsActive = device.isActive ? "device-status active" : "device-status inactive";
 
     return (
         <article className="device-card">
@@ -61,6 +66,16 @@ export default function DeviceCard({device, deleteDevice, editDevice}) {
                 </p>
                 : <p>Platform: {device.platform}</p>
             }
+            {isEditing ?
+                <label>
+                    Active{" "}
+                    <input
+                        type="checkbox"
+                        checked={draftIsActive}
+                        onChange={(e) =>
+                            setDraftIsActive(e.target.checked)}
+                    />
+                </label> : <p className={classIsActive}>{device.isActive? "Active" : "Inactive"}</p>}
             {errors.name && <p className="error">{errors.name}</p>}
 
             <div className='actions'>
