@@ -26,6 +26,7 @@
     padding: 16px;
     border: 1px solid #d9e0e8;
     border-radius: 12px;
+    position: relative;
 }
 
 .name-input {
@@ -91,4 +92,32 @@
 .error {
     color: #922c2c;
     font-size: 14px;
+}
+
+.device-status {
+    position: absolute;
+    top: 0;
+    right: 16px;
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.active {
+    background: #e1f3e8;
+    color: #1f6b3a;
+    border: 1px solid #bfe3cb;
+}
+
+.inactive {
+    background: #eef1f5;
+    color: #667587;
+    border: 1px solid #d9e0e8;
+}
+
+input, select {
+    border: 1px solid #bfc4cc;
+    border-radius: 4px;
+    padding: 3px 5px;
+    font-size: 14px;
+    margin-left: 3px;
 }
