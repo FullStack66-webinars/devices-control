@@ -3,17 +3,22 @@ import {useState} from "react";
 
 export default function DeviceForm({
                                        onAdd,
-    onCancel,
-}) {
+                                       onCancel,
+                                   }) {
     const [formData, setFormData] = useState({
         name: "",
         platform: "Android",
         isActive: true,
     });
 
+    const [errors, setErrors] = useState({});
+
     function handleSubmit(event) {
         event.preventDefault();
-        onAdd(formData);
+        const validationErrors = onAdd(formData);
+        if (validationErrors) {
+            setErrors(validationErrors);
+        }
     }
 
     function handleChange(event) {
@@ -37,6 +42,7 @@ export default function DeviceForm({
                         onChange={handleChange}
                     />
                 </label>
+                {errors.name && <span className="error">{errors.name}</span>}
             </p>
             <p>
                 <label>
@@ -65,8 +71,9 @@ export default function DeviceForm({
             <div className="actions">
                 <button type="submit">Add device</button>
                 <button type="button"
-                onClick={onCancel}
-                >Cancel</button>
+                        onClick={onCancel}
+                >Cancel
+                </button>
             </div>
         </form>
     );
