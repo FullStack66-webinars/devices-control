@@ -38,6 +38,7 @@ function App() {
             {
                 id: crypto.randomUUID(),
                 ...deviceData,
+                name: deviceData.name.trim(),
             };
         setDevices(prev => [...prev, newDevice]);
         setIsFormOpen(false);
