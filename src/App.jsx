@@ -3,7 +3,7 @@ import './App.css'
 import DeviceList from "./components/DeviceList.jsx";
 import {initialDevices} from "./data/devices.js";
 import DeviceForm from "./components/DeviceForm.jsx";
-import {validateDevice} from "./utils/deviceValidation.js";
+import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
 
 
 function App() {
@@ -12,7 +12,13 @@ function App() {
     const [errors, setErrors] = useState({});
 
     function editDevice(id, newName) {
-        setDevices(prev => prev.map(device => (device.id === id ? {...device, name: newName} : device)));
+        const error = validateDeviceName(newName, devices, id);
+        if (error) {
+            return error;
+        }
+
+        setDevices(prev => prev.map(device => (device.id === id ? {...device, name: newName.trim()} : device)));
+        return "";
     }
 
     function deleteDevice(id) {
@@ -25,6 +31,9 @@ function App() {
             setErrors(errors);
             return errors;
         }
+
+        setErrors({});
+
         const newDevice =
             {
                 id: crypto.randomUUID(),
