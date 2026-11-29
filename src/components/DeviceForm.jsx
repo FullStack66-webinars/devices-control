@@ -10,10 +10,14 @@ export default function DeviceForm({
         platform: "Android",
         isActive: true,
     });
+    const [errors, setErrors] = useState({});
 
     function handleSubmit(event) {
         event.preventDefault();
-        onAdd(formData);
+        const validationErrors = onAdd(formData);
+        if (validationErrors && Object.keys(validationErrors).length > 0) {
+            setErrors(validationErrors);
+        }
     }
 
     function handleChange(event) {
@@ -37,6 +41,7 @@ export default function DeviceForm({
                         onChange={handleChange}
                     />
                 </label>
+                {errors.name && <span>{errors.name}</span>}
             </p>
             <p>
                 <label>
@@ -51,6 +56,7 @@ export default function DeviceForm({
                         ))}
                     </select>
                 </label>
+                {errors.platform && <span>{errors.platform}</span>}
             </p>
             <p>
                 <label>
@@ -61,6 +67,7 @@ export default function DeviceForm({
                         onChange={handleChange}
                     /> Active
                 </label>
+                {errors.isActive && <span>{errors.isActive}</span>}
             </p>
             <div className="actions">
                 <button type="submit">Add device</button>
