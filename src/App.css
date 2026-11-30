@@ -87,3 +87,9 @@
     margin-top: 20px;
     padding: 20px;
 }
+
+.field-error {
+    display: block;
+    margin-top: 4px;
+    color: #922c2c;
+}
