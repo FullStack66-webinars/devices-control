@@ -1,9 +1,7 @@
 import {PLATFORMS} from "../constants/platforms.js";
 import {useState} from "react";
 
-export default function DeviceForm({
-                                       onAdd,
-    onCancel,
+export default function DeviceForm({onAdd, onCancel,
 }) {
     const [formData, setFormData] = useState({
         name: "",
@@ -15,9 +13,8 @@ export default function DeviceForm({
     function handleSubmit(event) {
         event.preventDefault();
         const validationErrors = onAdd(formData);
-        if (validationErrors && Object.keys(validationErrors).length > 0) {
             setErrors(validationErrors);
-        }
+
     }
 
     function handleChange(event) {
@@ -26,8 +23,12 @@ export default function DeviceForm({
             ...previousData,
             [name]: type === "checkbox" ? checked : value,
         }));
+        setErrors(previousErrors => ({
+            ...previousErrors,
+            [name]: "",
+        }));
     }
-
+    
     return (
         <form onSubmit={handleSubmit} className="panel" aria-label="Register device">
             <p>
@@ -39,6 +40,7 @@ export default function DeviceForm({
                         id="device-name"
                         value={formData.name}
                         onChange={handleChange}
+                        // onFocus={()=>setErrors({})}
                     />
                 </label>
                 {errors.name && <span>{errors.name}</span>}

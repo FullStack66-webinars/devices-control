@@ -32,7 +32,9 @@ function App() {
         } ;
         setDevices(prev => [...prev, newDevice]);
         setIsFormOpen(false);
+        return errors
     }
+
 
   return (
     <main className="page">
