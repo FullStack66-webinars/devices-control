@@ -56,7 +56,9 @@ export default function DeviceCard({device, deleteDevice, editDevice}) {
             <p>Platform: {device.platform}</p>
             <div className='actions'>
                 <button disabled={isEditing} onClick={handleEdit}>Edit</button>
-                <button className='danger' onClick={() => deleteDevice(device.id)}>Delete</button>
+                <button className='danger'
+                        disabled={isEditing}
+                        onClick={() => deleteDevice(device.id)}>Delete</button>
             </div>
         </article>
     )
