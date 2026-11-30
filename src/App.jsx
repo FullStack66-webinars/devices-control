@@ -64,7 +64,10 @@ function App() {
             }{
             isFormOpen && (
                 <DeviceForm onAdd={addDevice}
-                            onCancel={() => setIsFormOpen(false)}
+                            onCancel={() => {
+                                setIsFormOpen(false);
+                                setErrors({});
+                            }}
                             errors={errors}/>
             )
         }
