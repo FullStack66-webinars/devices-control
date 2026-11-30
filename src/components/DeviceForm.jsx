@@ -11,21 +11,12 @@ export default function DeviceForm({
         isActive: true,
     });
 
-    const [errors, setErrors] = useState({});
-
     function handleSubmit(event) {
         event.preventDefault();
-
-        const validationErrors = onAdd(formData);
-
-        if (validationErrors) {
-            setErrors(validationErrors);
-        }
     }
 
     function handleChange(event) {
         const { name, type, value, checked } = event.target;
-
         setFormData((previousData) => ({
             ...previousData,
             [name]: type === "checkbox" ? checked : value,
@@ -33,11 +24,6 @@ export default function DeviceForm({
     }
 
     return (
-        <form
-            onSubmit={handleSubmit}
-            className="panel"
-            aria-label="Register device"
-        >
             <p>
                 <label htmlFor="device-name">
                     Device name{" "}
@@ -49,13 +35,7 @@ export default function DeviceForm({
                         onChange={handleChange}
                     />
                 </label>
-                {errors.name && (
-                    <span className="error-message">
-        {errors.name}
-    </span>
-                )}
             </p>
-
             <p>
                 <label>
                     Operating system{" "}
@@ -65,19 +45,10 @@ export default function DeviceForm({
                         onChange={handleChange}
                     >
                         {PLATFORMS.map((platform) => (
-                            <option key={platform} value={platform}>
-                                {platform}
-                            </option>
                         ))}
                     </select>
                 </label>
-                {errors.platform && (
-                    <span className="error-message">
-        {errors.platform}
-    </span>
-                )}
             </p>
-
             <p>
                 <label>
                     <input
@@ -85,27 +56,10 @@ export default function DeviceForm({
                         name="isActive"
                         checked={formData.isActive}
                         onChange={handleChange}
-                    />
-                    {" "}Active
                 </label>
-                {errors.isActive && (
-                    <span className="error-message">
-        {errors.isActive}
-    </span>
-                )}
             </p>
-
             <div className="actions">
-                <button type="submit">
-                    Add device
-                </button>
-
-                <button
-                    type="button"
                     onClick={onCancel}
-                >
-                    Cancel
-                </button>
             </div>
         </form>
     );
