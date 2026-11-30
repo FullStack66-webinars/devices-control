@@ -8,10 +8,10 @@ export default function DeviceList ({devices, deleteDevice, editDevice}) {
         <div className="device-list">
             {devices.map((device) => (
                 <DeviceCard
-                key={device.id}
-                device={device}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
+                    key={device.id}
+                    device={device}
+                    deleteDevice={deleteDevice}
+                    editDevice={editDevice}
                 />
             ))}
 

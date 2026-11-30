@@ -176,9 +176,9 @@ import './index.css'
 import App from './App.jsx'
 
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
+    <StrictMode>
+        <App />
+    </StrictMode>,
 )
 ```
 
@@ -513,9 +513,9 @@ function editDevice(id, newName) {
 ```javascript
 {
     id: 101,
-    name: "Phone",
-    platform: "Android",
-    isActive: true
+        name: "Phone",
+        platform: "Android",
+        isActive: true
 }
 ```
 
