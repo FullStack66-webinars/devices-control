@@ -1,14 +1,29 @@
 import {useState} from "react";
+import type {Device} from "../types/device";
 
-export default function DeviceCard({device, deleteDevice, editDevice}) {
+type DeviceCardProps = {
+    device: Device;
+    deleteDevice: (id: string) => void;
+    editDevice: (id: string, newName: string) => string;
+};
+
+const getDeviceStatusMessage = (isActive: boolean): string => {
+    return isActive ? "Active" : "Inactive";
+};
+
+export default function DeviceCard({
+                                       device,
+                                       deleteDevice,
+                                       editDevice
+                                   }: DeviceCardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
-
     const [nameError, setNameError] = useState("");
 
     function handleSave() {
         const error = editDevice(device.id, draftName);
         setNameError(error);
+
         if (!error) {
             setIsEditing(false);
         }
@@ -33,7 +48,11 @@ export default function DeviceCard({device, deleteDevice, editDevice}) {
                         type="text"
                         aria-label="Device name"
                         aria-invalid={Boolean(nameError)}
-                        aria-describedby={nameError ? `edit-name-error-${device.id}` : undefined}
+                        aria-describedby={
+                            nameError
+                                ? `edit-name-error-${device.id}`
+                                : undefined
+                        }
                         value={draftName}
                         autoFocus
                         onBlur={handleSave}
@@ -46,20 +65,40 @@ export default function DeviceCard({device, deleteDevice, editDevice}) {
                             setNameError("");
                         }}
                     />
+
                     {nameError && (
-                        <span className="field-error" id={`edit-name-error-${device.id}`} role="alert">
+                        <span
+                            className="field-error"
+                            id={`edit-name-error-${device.id}`}
+                            role="alert"
+                        >
                             {nameError}
                         </span>
                     )}
                 </>
-            ) : <h2>{device.name}</h2>}
+            ) : (
+                <h2>{device.name}</h2>
+            )}
+
             <p>Platform: {device.platform}</p>
-            <div className='actions'>
-                <button disabled={isEditing} onClick={handleEdit}>Edit</button>
-                <button className='danger'
-                        disabled={isEditing}
-                        onClick={() => deleteDevice(device.id)}>Delete</button>
+            <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
+
+            <div className="actions">
+                <button
+                    disabled={isEditing}
+                    onClick={handleEdit}
+                >
+                    Edit
+                </button>
+
+                <button
+                    className="danger"
+                    disabled={isEditing}
+                    onClick={() => deleteDevice(device.id)}
+                >
+                    Delete
+                </button>
             </div>
         </article>
-    )
+    );
 }
