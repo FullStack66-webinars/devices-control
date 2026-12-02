@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "typecheck:lesson45": "tsc --project tsconfig.lesson45.json"
+    "typecheck": "tsc --project tsconfig.json",
+    "typecheck:lesson45": "npm run typecheck"
   },
   "dependencies": {
     "react": "^19.3.1",
