@@ -1,4 +1,6 @@
-export const initialDevices = [
+import type { Device } from "../types/device";
+
+export const initialDevices: Device[] = [
     {
         id: "101",
         name: "Phone",
