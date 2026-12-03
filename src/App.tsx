@@ -2,7 +2,7 @@ import { useState } from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
-import DeviceForm  from "./components/DeviceForm.js";
+import DeviceForm  from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
 import {Device, DeviceFormData} from "./types/device";
 
