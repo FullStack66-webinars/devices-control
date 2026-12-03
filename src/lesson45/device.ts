@@ -7,7 +7,7 @@ export type Device ={
     isActive: boolean,
 };
 
-export type DeviceFormDate ={
+export type DeviceFormData ={
     name: string,
     platform: Platform,
     isActive: boolean,
