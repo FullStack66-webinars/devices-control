@@ -1,4 +1,4 @@
-import DeviceCard from "./DeviceCard.tsx";
+import DeviceCard from "./DeviceCard";
 import type {Device} from "../types/device.ts";
 type DeviceListProps = {
     devices: Device[];

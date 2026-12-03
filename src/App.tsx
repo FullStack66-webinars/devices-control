@@ -1,16 +1,20 @@
 import { useState } from 'react'
 import './App.css'
-import DeviceList from "./components/DeviceList.tsx";
-import {initialDevices} from "./data/devices.ts";
+import DeviceList from "./components/DeviceList";
+import {initialDevices} from "./data/devices";
 import DeviceForm  from "./components/DeviceForm.jsx";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
+import {Device, DeviceFormData} from "./types/device";
 
+function countActiveDevices(devices: Device[]):number {
+    return devices.filter(device => device.isActive).length;
+}
 
 function App() {
-    const [devices, setDevices] = useState(initialDevices);
+    const [devices, setDevices] = useState<Device[]>(initialDevices);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
-    function editDevice(id, newName) {
+    function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);
         if (error) {
             return error;
@@ -21,11 +25,11 @@ function App() {
         return "";
     }
 
-    function deleteDevice(id) {
+    function deleteDevice(id: string):void {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
-    function addDevice(deviceData) {
+    function addDevice(deviceData: DeviceFormData) {
         const errors = validateDevice(deviceData, devices);
         if (Object.keys(errors).length > 0) {
             return errors;
@@ -75,7 +79,9 @@ function App() {
             <p className="summary">
                 Number of devices: {devices.length}
             </p>
-
+            <p className="summary">
+                Active devices: {countActiveDevices(devices)}
+            </p>
             <DeviceList
                 devices={devices}
                 deleteDevice={deleteDevice}
