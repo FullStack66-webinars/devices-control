@@ -1,4 +1,4 @@
-import {PLATFORMS} from "../constants/platforms";
+import {isPlatform, PLATFORMS} from "../constants/platforms";
 import {useState} from "react";
 import type {DeviceErrors, DeviceFormData} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
@@ -22,16 +22,23 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
         setErrors(onAdd(formData));
     }
 
-    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
+    function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>): void {
         const control = event.currentTarget;
-        const value = control instanceof HTMLInputElement && control.type === "checkbox"
-            ? control.checked
-            : control.value;
+        if (control instanceof HTMLSelectElement) {
+            const platform = control.value;
+            if (isPlatform(platform)) {
+                setFormData(previousData => ({...previousData, platform}));
+            }
+            return;
+        }
 
-        setFormData((previousData) => ({
-            ...previousData,
-            [control.name]: value,
-        }));
+        if (control.name === "isActive" && control.type === "checkbox") {
+            const isActive = control.checked;
+            setFormData(previousData => ({...previousData, isActive}));
+        } else if (control.name === "name") {
+            const name = control.value;
+            setFormData(previousData => ({...previousData, name}));
+        }
     }
 
     return (
