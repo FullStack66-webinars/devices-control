@@ -3,8 +3,8 @@ import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
 import DeviceForm  from "./components/DeviceForm";
-import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
-import {Device, DeviceFormData} from "./types/device";
+import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
+import {Device, DeviceFormData } from "./types/device";
 
 function countActiveDevices(devices: Device[]):number {
     return devices.filter(device => device.isActive).length;
@@ -13,6 +13,7 @@ function countActiveDevices(devices: Device[]):number {
 function App() {
     const [devices, setDevices] = useState<Device[]>(initialDevices);
     const [isFormOpen, setIsFormOpen] = useState(false);
+
 
     function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);
@@ -23,6 +24,14 @@ function App() {
         const name = newName.trim();
         setDevices(prev => prev.map(device => (device.id === id ? {...device, name} : device)));
         return "";
+    }
+
+    function toggleDeviceStatus(id: string): void {
+        setDevices((prev) =>
+            prev.map((device) =>
+                device.id === id ? { ...device, isActive: !device.isActive } : device
+            )
+        );
     }
 
     function deleteDevice(id: string):void {
@@ -40,6 +49,7 @@ function App() {
             name: deviceData.name.trim(),
             platform: deviceData.platform,
             isActive: deviceData.isActive,
+            Deactivate: true,
         };
 
         setDevices(prev => [...prev, newDevice]);
@@ -86,6 +96,7 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                toggleDeviceStatus={toggleDeviceStatus}
             />
         </main>
     )

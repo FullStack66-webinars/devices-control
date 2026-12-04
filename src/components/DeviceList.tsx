@@ -1,13 +1,19 @@
 import DeviceCard from "./DeviceCard";
 import type {Device} from "../types/device.ts";
-type DeviceListProps = {
+
+    type DeviceListProps = {
     devices: Device[];
     deleteDevice: (id: string) => void;
     editDevice:(id: string, newName: string) => string;
+    toggleDeviceStatus: (id: string) => void;
 }
 
 
-export default function DeviceList ({devices, deleteDevice, editDevice}: DeviceListProps) {
+export default function DeviceList ({
+                                        devices,
+                                        deleteDevice,
+                                        editDevice,
+                                        toggleDeviceStatus}: DeviceListProps) {
     if (devices.length === 0) {
         return <p className="muted">No devices found.</p>;
     }
@@ -20,8 +26,11 @@ export default function DeviceList ({devices, deleteDevice, editDevice}: DeviceL
                     device={device}
                     deleteDevice={deleteDevice}
                     editDevice={editDevice}
+                    toggleDeviceStatus={toggleDeviceStatus}
                 />
+
             ))}
         </div>
+
     );
 }

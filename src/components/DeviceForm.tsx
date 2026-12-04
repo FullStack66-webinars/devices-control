@@ -1,13 +1,6 @@
-import {PLATFORMS} from "../constants/platforms.js";
-import {useState} from "react";
-import type {DeviceFormData} from "../types/device";
-import type {ChangeEvent, SubmitEvent} from "react";
-
-type DeviceErrors = {
-    name?: string;
-    platform?: string;
-    isActive?: string;
-}
+import {PLATFORMS} from "../constants/platforms";
+import {useState,type ChangeEvent, type SubmitEvent} from "react";
+import type { DeviceFormData, DeviceErrors } from "../types/device";
 
 type DeviceFormProps = {
     onAdd:(data:DeviceFormData) => DeviceErrors;
@@ -19,6 +12,7 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
         name: "",
         platform: "Android",
         isActive: true,
+        Deactivate: true,
     });
 
     const [errors, setErrors] = useState<DeviceErrors>({});

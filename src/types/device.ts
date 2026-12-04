@@ -5,10 +5,19 @@ export type Device = {
     name: string;
     platform: Platform;
     isActive: boolean;
+
 };
 
 export type DeviceFormData = {
     name: string;
     platform: Platform;
     isActive: boolean;
+
+};
+
+export type DeviceErrors = {
+    name?: string;
+    platform?: string;
+    isActive?: string;
+
 };
