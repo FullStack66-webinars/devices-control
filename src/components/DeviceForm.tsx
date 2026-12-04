@@ -12,7 +12,7 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
         name: "",
         platform: "Android",
         isActive: true,
-        Deactivate: true,
+
     });
 
     const [errors, setErrors] = useState<DeviceErrors>({});
