@@ -1,0 +1,13 @@
+[1mdiff --git a/src/components/DeviceForm.tsx b/src/components/DeviceForm.tsx[m
+[1mindex d7bd561..3e5dcb2 100644[m
+[1m--- a/src/components/DeviceForm.tsx[m
+[1m+++ b/src/components/DeviceForm.tsx[m
+[36m@@ -12,7 +12,7 @@[m [mexport default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {[m
+         name: "",[m
+         platform: "Android",[m
+         isActive: true,[m
+[31m-        Deactivate: true,[m
+[32m+[m
+     });[m
+ [m
+     const [errors, setErrors] = useState<DeviceErrors>({});[m
