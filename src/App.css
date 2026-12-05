@@ -80,6 +80,16 @@
     color: #922c2c
 }
 
+.actions .activate {
+    background: darkgreen;
+    color: white;
+}
+
+.actions .deactivate {
+    background: orangered;
+    color: white;
+}
+
 .panel {
     background: #fff;
     border: 1px solid #d9e0e8;
