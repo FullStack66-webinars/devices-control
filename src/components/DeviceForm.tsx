@@ -1,13 +1,9 @@
-import {PLATFORMS} from "../constants/platforms.js";
+import {PLATFORMS} from "../constants/platforms";
 import {useState} from "react";
 import type {DeviceFormData} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
+import type { DeviceErrors } from "../utils/deviceValidation";
 
-type DeviceErrors = {
-    name?: string;
-    platform?: string;
-    isActive?: string;
-}
 
 type DeviceFormProps = {
     onAdd:(data:DeviceFormData) => DeviceErrors;
