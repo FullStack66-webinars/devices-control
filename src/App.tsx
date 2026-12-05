@@ -1,12 +1,12 @@
-import { useState } from 'react'
+import {useState} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
-import DeviceForm  from "./components/DeviceForm";
+import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
 import {Device, DeviceFormData} from "./types/device";
 
-function countActiveDevices(devices: Device[]):number {
+function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
@@ -14,7 +14,7 @@ function App() {
     const [devices, setDevices] = useState<Device[]>(initialDevices);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
-    function editDevice(id:string, newName:string):string {
+    function editDevice(id: string, newName: string): string {
         const error = validateDeviceName(newName, devices, id);
         if (error) {
             return error;
@@ -25,7 +25,7 @@ function App() {
         return "";
     }
 
-    function deleteDevice(id: string):void {
+    function deleteDevice(id: string): void {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
@@ -45,6 +45,21 @@ function App() {
         setDevices(prev => [...prev, newDevice]);
         setIsFormOpen(false);
         return errors;
+    }
+
+    function toggleDeviceStatus(id: string) {
+        setDevices(previousDevices =>
+            previousDevices.map(device => {
+                if (device.id === id) {
+                    return {
+                        ...device,
+                        isActive: !device.isActive/* переключение статуса */
+                    };
+                }
+
+                return device;
+            })
+        );
     }
 
     return (
@@ -86,6 +101,7 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                toggleDeviceStatus={toggleDeviceStatus}
             />
         </main>
     )
