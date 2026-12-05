@@ -29,6 +29,14 @@ function App() {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
+    function toggleDeviceStatus(id: string): void {
+        setDevices(prev => prev.map(device =>
+            device.id === id
+                ? { ...device, isActive: !device.isActive }
+                : device
+        ));
+    }
+
     function addDevice(deviceData: DeviceFormData) {
         const errors = validateDevice(deviceData, devices);
         if (Object.keys(errors).length > 0) {
@@ -86,6 +94,7 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                toggleDeviceStatus={toggleDeviceStatus}
             />
         </main>
     )
