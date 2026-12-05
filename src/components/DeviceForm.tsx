@@ -1,4 +1,4 @@
-import {PLATFORMS} from "../constants/platforms.js";
+import {PLATFORMS} from "../constants/platforms";
 import {useState} from "react";
 import type {DeviceFormData} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";

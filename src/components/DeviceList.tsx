@@ -1,5 +1,5 @@
 import DeviceCard from "./DeviceCard";
-import type {Device} from "../types/device.ts";
+import type {Device} from "../types/device";
 type DeviceListProps = {
     devices: Device[];
     deleteDevice: (id: string) => void;
