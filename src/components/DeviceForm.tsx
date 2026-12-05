@@ -34,6 +34,14 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
             ? control.checked
             : control.value;
 
+        if (control instanceof HTMLSelectElement) {
+            const selectedPlatform = PLATFORMS.find(
+                platform => platform === control.value
+            );
+
+            if (!selectedPlatform) return;
+        }
+
         setFormData((previousData) => ({
             ...previousData,
             [control.name]: value,
