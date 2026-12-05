@@ -24,6 +24,18 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         const control = event.currentTarget;
+        if (control.name === "platform") {
+            const platform = PLATFORMS.find((item) => item === control.value);
+            if (!platform) {
+                return;
+            }
+
+            setFormData((previousData) => ({
+                ...previousData,
+                platform: platform
+            }));
+            return;
+        }
         const value = control instanceof HTMLInputElement && control.type === "checkbox"
             ? control.checked
             : control.value;
