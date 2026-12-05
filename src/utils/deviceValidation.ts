@@ -1,4 +1,4 @@
-import {PLATFORMS} from "../constants/platforms.js";
+import {PLATFORMS} from "../constants/platforms.ts";
 /** @param {string | null} [excludedId] */
 export function validateDeviceName(name, devices, excludedId = null) {
     const trimmedName = typeof name === "string" ? name.trim() : "";
