@@ -1,7 +1,7 @@
 import { PLATFORMS } from "../constants/platforms";
 import type { Device, DeviceFormData } from "../types/device";
 
-type DeviceErrors = {
+export type DeviceErrors = {
     name?: string;
     platform?: string;
     isActive?: string;
