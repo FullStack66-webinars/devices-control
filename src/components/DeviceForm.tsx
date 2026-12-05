@@ -1,16 +1,10 @@
-import {PLATFORMS} from "../constants/platforms.js";
+import {PLATFORMS} from "../constants/platforms";
 import {useState} from "react";
-import type {DeviceFormData} from "../types/device";
+import type {DeviceFormData, DeviceErrors} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
 
-type DeviceErrors = {
-    name?: string;
-    platform?: string;
-    isActive?: string;
-}
-
 type DeviceFormProps = {
-    onAdd:(data:DeviceFormData) => DeviceErrors;
+    onAdd: (data: DeviceFormData) => DeviceErrors;
     onCancel: () => void;
 }
 
@@ -30,6 +24,18 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         const control = event.currentTarget;
+        if (control.name === "platform") {
+            const platform = PLATFORMS.find((item) => item === control.value);
+            if (!platform) {
+                return;
+            }
+
+            setFormData((previousData) => ({
+                ...previousData,
+                platform: platform
+            }));
+            return;
+        }
         const value = control instanceof HTMLInputElement && control.type === "checkbox"
             ? control.checked
             : control.value;
@@ -96,8 +102,9 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
             <div className="actions">
                 <button type="submit">Add device</button>
                 <button type="button"
-                onClick={onCancel}
-                >Cancel</button>
+                        onClick={onCancel}
+                >Cancel
+                </button>
             </div>
         </form>
     );

@@ -80,6 +80,11 @@
     color: #922c2c
 }
 
+.actions .status {
+    background: #e3f7e6;
+    color: #008000
+}
+
 .panel {
     background: #fff;
     border: 1px solid #d9e0e8;
