@@ -47,6 +47,15 @@ function App() {
         setIsFormOpen(false);
         return errors;
     }
+    function toggleDeviceStatus(id: string): void {
+        setDevices((previousDevices) =>
+            previousDevices.map((device) =>
+                device.id === id
+                    ? { ...device, isActive: !device.isActive }
+                    : device
+            )
+        );
+    }
 
     return (
         <main className="page">
@@ -87,6 +96,7 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                toggleDeviceStatus={toggleDeviceStatus}
             />
         </main>
     )
