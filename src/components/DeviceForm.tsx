@@ -1,13 +1,7 @@
 import {PLATFORMS} from "../constants/platforms.js";
 import {useState} from "react";
-import type {DeviceFormData} from "../types/device";
+import type { DeviceFormData, DeviceErrors, Platform } from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
-
-type DeviceErrors = {
-    name?: string;
-    platform?: string;
-    isActive?: string;
-}
 
 type DeviceFormProps = {
     onAdd:(data:DeviceFormData) => DeviceErrors;
@@ -30,16 +24,32 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         const control = event.currentTarget;
-        const value = control instanceof HTMLInputElement && control.type === "checkbox"
-            ? control.checked
-            : control.value;
 
-        setFormData((previousData) => ({
-            ...previousData,
-            [control.name]: value,
-        }));
+        if (control.name === "name") {
+            setFormData(prev => ({
+                ...prev,
+                name: control.value,
+            }));
+        }
+
+        if (control.name === "platform") {
+            const value = control.value;
+
+            if (PLATFORMS.includes(value as Platform)) {
+                setFormData(prev => ({
+                    ...prev,
+                    platform: value as Platform,
+                }));
+            }
+        }
+
+        if (control.name === "isActive" && control instanceof HTMLInputElement) {
+            setFormData(prev => ({
+                ...prev,
+                isActive: control.checked,
+            }));
+        }
     }
-
     return (
         <form onSubmit={handleSubmit} className="panel" aria-label="Register device">
             <p>
