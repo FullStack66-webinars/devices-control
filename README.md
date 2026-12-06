@@ -111,7 +111,7 @@ devices-control/
 │   ├── App.jsx
 │   ├── App.css
 │   ├── index.css
-│   └── main.jsx
+│   └── main.tsx
 ├── .gitignore
 ├── README.md
 ├── eslint.config.js
