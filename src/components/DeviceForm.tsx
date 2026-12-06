@@ -1,6 +1,6 @@
-import {PLATFORMS} from "../constants/platforms.js";
+import {PLATFORMS} from "../constants/platforms";
 import {useState} from "react";
-import type { DeviceFormData, DeviceErrors, Platform } from "../types/device";
+import type { DeviceFormData, DeviceErrors} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
 
 type DeviceFormProps = {
@@ -33,12 +33,14 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
         }
 
         if (control.name === "platform") {
-            const value = control.value;
+            const selectedPlatform = PLATFORMS.find(
+                platform => platform === control.value
+            );
 
-            if (PLATFORMS.includes(value as Platform)) {
+            if (selectedPlatform !== undefined) {
                 setFormData(prev => ({
                     ...prev,
-                    platform: value as Platform,
+                    platform: selectedPlatform,
                 }));
             }
         }
