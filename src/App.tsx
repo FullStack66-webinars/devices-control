@@ -3,7 +3,7 @@ import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
 import DeviceForm  from "./components/DeviceForm";
-import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
+import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import {Device, DeviceFormData} from "./types/device";
 
 function countActiveDevices(devices: Device[]):number {
