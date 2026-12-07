@@ -1,7 +1,12 @@
 import {PLATFORMS} from "../constants/platforms";
 import {useState} from "react";
-import type {DeviceErrors, DeviceFormData, DeviceFormProps} from "../types/device";
+import type {DeviceErrors, DeviceFormData} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
+
+export type DeviceFormProps = {
+    onAdd:(data:DeviceFormData) => DeviceErrors;
+    onCancel: () => void;
+}
 
 export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
     const [formData, setFormData] = useState<DeviceFormData>({

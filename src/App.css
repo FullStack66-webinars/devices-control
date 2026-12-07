@@ -80,6 +80,14 @@
     color: #922c2c
 }
 
+.actions .active {
+    background-color: #166534;
+}
+
+.actions .inactive {
+    background-color: #991b1b;
+}
+
 .panel {
     background: #fff;
     border: 1px solid #d9e0e8;

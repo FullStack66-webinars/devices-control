@@ -47,6 +47,10 @@ function App() {
         return errors;
     }
 
+    function deactivateActivateDevice(id: string): void {
+        setDevices(prev => prev.map(device => (device.id === id ? {...device, isActive: !device.isActive} : device)));
+    }
+
     return (
         <main className="page">
             <header>
@@ -86,6 +90,7 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                deactivateActivateDevice={deactivateActivateDevice}
             />
         </main>
     )

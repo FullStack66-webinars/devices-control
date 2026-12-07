@@ -18,8 +18,3 @@ export type DeviceErrors = {
     platform?: string;
     isActive?: string;
 }
-
-export type DeviceFormProps = {
-    onAdd:(data:DeviceFormData) => DeviceErrors;
-    onCancel: () => void;
-}
