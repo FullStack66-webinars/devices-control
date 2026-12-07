@@ -1,3 +1,9 @@
-export const PLATFORMS = [
-    "Android", "iOS","Linux","Windows", "macOS"
-]
+import type {Platform} from "../types/device";
+
+export const PLATFORMS: Platform[] = [
+    "Android",
+    "iOS",
+    "Linux",
+    "Windows",
+    "macOS",
+];

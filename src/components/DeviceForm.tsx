@@ -24,14 +24,22 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         const control = event.currentTarget;
-        const value = control instanceof HTMLInputElement && control.type === "checkbox"
-            ? control.checked
-            : control.value;
+        if (control instanceof HTMLSelectElement) {
+            const platform = PLATFORMS.find(option => option === control.value);
+            if (platform !== undefined) {
+                setFormData(previous => ({...previous, platform}));
+            }
+            return;
+        }
 
-        setFormData((previousData) => ({
-            ...previousData,
-            [control.name]: value,
-        }));
+        if (control.type === "checkbox") {
+            const isActive = control.checked;
+            setFormData(previous => ({...previous, isActive}));
+            return;
+        }
+
+        const name = control.value;
+        setFormData(previous => ({...previous, name}));
     }
 
     return (
