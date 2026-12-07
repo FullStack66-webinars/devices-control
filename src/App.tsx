@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import './App.css'
+import { useState } from 'react';
+import './App.css';
 import DeviceList from "./components/DeviceList";
-import {initialDevices} from "./data/devices";
-import DeviceForm  from "./components/DeviceForm";
-import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
-import {Device, DeviceFormData} from "./types/device";
+import { initialDevices } from "./data/devices";
+import DeviceForm from "./components/DeviceForm";
+import { validateDevice, validateDeviceName } from "./utils/deviceValidation";
+import type { Device, DeviceFormData } from "./types/device";
 
-function countActiveDevices(devices: Device[]):number {
+function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
@@ -14,19 +14,27 @@ function App() {
     const [devices, setDevices] = useState<Device[]>(initialDevices);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
-    function editDevice(id:string, newName:string):string {
+    function editDevice(id: string, newName: string): string {
         const error = validateDeviceName(newName, devices, id);
         if (error) {
             return error;
         }
 
         const name = newName.trim();
-        setDevices(prev => prev.map(device => (device.id === id ? {...device, name} : device)));
+        setDevices(prev => prev.map(device => (device.id === id ? { ...device, name } : device)));
         return "";
     }
 
-    function deleteDevice(id: string):void {
+    function deleteDevice(id: string): void {
         setDevices(prev => prev.filter(device => device.id !== id));
+    }
+
+    function toggleDeviceStatus(id: string): void {
+        setDevices(prev =>
+            prev.map(device =>
+                device.id === id ? { ...device, isActive: !device.isActive } : device
+            )
+        );
     }
 
     function addDevice(deviceData: DeviceFormData) {
@@ -35,7 +43,7 @@ function App() {
             return errors;
         }
 
-        const newDevice = {
+        const newDevice: Device = {
             id: crypto.randomUUID(),
             name: deviceData.name.trim(),
             platform: deviceData.platform,
@@ -86,9 +94,10 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                toggleDeviceStatus={toggleDeviceStatus}
             />
         </main>
-    )
+    );
 }
 
-export default App
+export default App;
