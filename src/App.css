@@ -93,3 +93,6 @@
     margin-top: 4px;
     color: #922c2c;
 }
+.device-card .actions:has(button:disabled) {
+    pointer-events: none;
+}

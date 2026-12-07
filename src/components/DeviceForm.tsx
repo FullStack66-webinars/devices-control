@@ -1,13 +1,11 @@
 import {PLATFORMS} from "../constants/platforms";
 import {useState} from "react";
-import type {DeviceFormData, Platform} from "../types/device";
+import type {DeviceFormData} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
 import type { DeviceErrors } from "../utils/deviceValidation";
 
 
-function isPlatform(value: string): value is Platform {
-    return PLATFORMS.some((platform) => platform === value);
-}
+
 
 type DeviceFormProps = {
     onAdd:(data:DeviceFormData) => DeviceErrors;
@@ -34,14 +32,25 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
             ? control.checked
             : control.value;
 
-        if (control instanceof HTMLSelectElement && !isPlatform(control.value)) {
-            return;
-        }
+        if (control instanceof HTMLSelectElement) {
+            const validPlatform=PLATFORMS.find(
+                platform => platform === control.value
+            );
+
+            if (!validPlatform) return;
+
+                setFormData((previousData) => ({
+                    ...previousData,
+                    platform: validPlatform,
+                }));
+                return;
+            }
         setFormData((previousData) => ({
             ...previousData,
             [control.name]: value,
         }));
     }
+
 
     return (
         <form onSubmit={handleSubmit} className="panel" aria-label="Register device">

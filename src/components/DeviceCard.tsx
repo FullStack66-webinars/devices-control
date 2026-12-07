@@ -100,7 +100,8 @@ export default function DeviceCard({
                 >
                     Delete
                 </button>
-               <button onClick={() => toggleDeviceStatus(device.id)}>
+               <button disabled={isEditing}
+                       onClick={() => toggleDeviceStatus(device.id)}>
                 {device.isActive ? "Deactivate" : "Activate"}
                </button>
                 
