@@ -1,18 +1,21 @@
-import {PLATFORMS} from "../constants/platforms";
-import {useState,type ChangeEvent, type SubmitEvent} from "react";
+import { PLATFORMS, type Platform } from "../constants/platforms";
+import { useState, type ChangeEvent, type SubmitEvent } from "react";
 import type { DeviceFormData, DeviceErrors } from "../types/device";
 
 type DeviceFormProps = {
-    onAdd:(data:DeviceFormData) => DeviceErrors;
+    onAdd: (data: DeviceFormData) => DeviceErrors;
     onCancel: () => void;
+};
+
+function isPlatform(value: string): value is Platform {
+    return (PLATFORMS as readonly string[]).includes(value);
 }
 
-export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
+export default function DeviceForm({ onAdd, onCancel }: DeviceFormProps) {
     const [formData, setFormData] = useState<DeviceFormData>({
         name: "",
         platform: "Android",
         isActive: true,
-
     });
 
     const [errors, setErrors] = useState<DeviceErrors>({});
@@ -24,9 +27,24 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         const control = event.currentTarget;
-        const value = control instanceof HTMLInputElement && control.type === "checkbox"
-            ? control.checked
-            : control.value;
+
+        if (control.name === "platform") {
+            if (!isPlatform(control.value)) {
+                return;
+            }
+
+            const selectedPlatform: Platform = control.value;
+            setFormData((previousData) => ({
+                ...previousData,
+                platform: selectedPlatform,
+            }));
+            return;
+        }
+
+        const value =
+            control instanceof HTMLInputElement && control.type === "checkbox"
+                ? control.checked
+                : control.value;
 
         setFormData((previousData) => ({
             ...previousData,
@@ -50,7 +68,9 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
                     />
                 </label>
                 {errors.name && (
-                    <span className="field-error" id="name-error" role="alert">{errors.name}</span>
+                    <span className="field-error" id="name-error" role="alert">
+                        {errors.name}
+                    </span>
                 )}
             </p>
             <p>
@@ -64,12 +84,16 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
                         onChange={handleChange}
                     >
                         {PLATFORMS.map((platform) => (
-                            <option key={platform} value={platform}>{platform}</option>
+                            <option key={platform} value={platform}>
+                                {platform}
+                            </option>
                         ))}
                     </select>
                 </label>
                 {errors.platform && (
-                    <span className="field-error" id="platform-error" role="alert">{errors.platform}</span>
+                    <span className="field-error" id="platform-error" role="alert">
+                        {errors.platform}
+                    </span>
                 )}
             </p>
             <p>
@@ -81,17 +105,20 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
                         aria-describedby={errors.isActive ? "isActive-error" : undefined}
                         checked={formData.isActive}
                         onChange={handleChange}
-                    /> Active
+                    />{" "}
+                    Active
                 </label>
                 {errors.isActive && (
-                    <span className="field-error" id="isActive-error" role="alert">{errors.isActive}</span>
+                    <span className="field-error" id="isActive-error" role="alert">
+                        {errors.isActive}
+                    </span>
                 )}
             </p>
             <div className="actions">
                 <button type="submit">Add device</button>
-                <button type="button"
-                onClick={onCancel}
-                >Cancel</button>
+                <button type="button" onClick={onCancel}>
+                    Cancel
+                </button>
             </div>
         </form>
     );
