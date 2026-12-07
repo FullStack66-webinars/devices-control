@@ -3,8 +3,8 @@ import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
 import DeviceForm  from "./components/DeviceForm";
-import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
-import {Device, DeviceFormData} from "./types/device";
+import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
+import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 
 function countActiveDevices(devices: Device[]):number {
     return devices.filter(device => device.isActive).length;
@@ -29,13 +29,19 @@ function App() {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
-    function addDevice(deviceData: DeviceFormData) {
+    function toggleDeviceStatus(id: string): void {
+        setDevices(prev => prev.map(device => (
+            device.id === id ? {...device, isActive: !device.isActive} : device
+        )));
+    }
+
+    function addDevice(deviceData: DeviceFormData): DeviceErrors {
         const errors = validateDevice(deviceData, devices);
         if (Object.keys(errors).length > 0) {
             return errors;
         }
 
-        const newDevice = {
+        const newDevice: Device = {
             id: crypto.randomUUID(),
             name: deviceData.name.trim(),
             platform: deviceData.platform,
@@ -86,6 +92,7 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                toggleDeviceStatus={toggleDeviceStatus}
             />
         </main>
     )

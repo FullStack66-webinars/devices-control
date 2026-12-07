@@ -108,7 +108,7 @@ devices-control/
 │   │   └── DeviceList.jsx
 │   ├── data/
 │   │   └── devices.js
-│   ├── App.jsx
+│   ├── App.tsx
 │   ├── App.css
 │   ├── index.css
 │   └── main.jsx
@@ -127,7 +127,7 @@ devices-control/
 | --- | --- |
 | `index.html` | HTML-страница, содержащая контейнер для React |
 | `src/main.jsx` | Точка входа: создание корня React и отображение `App` |
-| `src/App.jsx` | Основной компонент, состояние списка и операции над устройствами |
+| `src/App.tsx` | Основной компонент, состояние списка и операции над устройствами |
 | `src/data/devices.js` | Начальный массив устройств |
 | `src/components/DeviceList.jsx` | Формирование списка карточек, обработка пустого списка |
 | `src/components/DeviceCard.jsx` | Отображение устройства, локальное редактирование, кнопка удаления |
@@ -173,7 +173,7 @@ export const initialDevices = [
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
+import App from './App.tsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
