@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
@@ -13,6 +13,11 @@ function countActiveDevices(devices: Device[]):number {
 function App() {
     const [devices, setDevices] = useState<Device[]>(initialDevices);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    const activeDeviceCount = countActiveDevices(devices);
+    useEffect(() =>{
+        document.title = `Active devices: ${activeDeviceCount}`;
+        console.log(document.title);
+    },[activeDeviceCount]);
 
     function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);
@@ -52,6 +57,7 @@ function App() {
         setIsFormOpen(false);
         return errors;
     }
+
 
     return (
         <main className="page">
