@@ -1,6 +1,5 @@
-import {PLATFORMS} from "../constants/platforms";
-import {Device, DeviceFormData} from "../types/device";
-import {DeviceErrors} from "../components/DeviceForm";
+import {isPlatform} from "../constants/platforms";
+import type {Device, DeviceErrors, DeviceFormData} from "../types/device";
 
 export function validateDeviceName(name: string, devices: Device[], excludedId: string | null = null): string {
     const trimmedName = typeof name === "string" ? name.trim() : "";
@@ -20,7 +19,7 @@ export function validateDeviceName(name: string, devices: Device[], excludedId: 
 }
 
 export function validateDevice(formData: DeviceFormData, devices: Device[]): DeviceErrors {
-    const {name, platform, isActive} = formData ?? {};
+    const {name, platform, isActive} = formData;
     const errors: DeviceErrors = {};
     const nameError = validateDeviceName(name, devices);
 
@@ -28,7 +27,7 @@ export function validateDevice(formData: DeviceFormData, devices: Device[]): Dev
         errors.name = nameError;
     }
 
-    if (!PLATFORMS.includes(platform)) {
+    if (!isPlatform(platform)) {
         errors.platform = "Select a valid operating system.";
     }
 
