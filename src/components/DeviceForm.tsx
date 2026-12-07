@@ -1,27 +1,22 @@
-import {PLATFORMS} from "../constants/platforms.js";
-import {useState} from "react";
-import type {DeviceFormData} from "../types/device";
-import type {ChangeEvent, SubmitEvent} from "react";
-
-type DeviceErrors = {
-    name?: string;
-    platform?: string;
-    isActive?: string;
-}
+import { PLATFORMS } from "../constants/platforms";
+import { useState } from "react";
+import type { DeviceFormData } from "../types/device";
+import type { ChangeEvent, SubmitEvent } from "react";
+import { isValidPlatform, type DeviceFormErrors } from "../utils/deviceValidation";
 
 type DeviceFormProps = {
-    onAdd:(data:DeviceFormData) => DeviceErrors;
+    onAdd: (data: DeviceFormData) => DeviceFormErrors;
     onCancel: () => void;
-}
+};
 
-export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
+export default function DeviceForm({ onAdd, onCancel }: DeviceFormProps) {
     const [formData, setFormData] = useState<DeviceFormData>({
         name: "",
         platform: "Android",
         isActive: true,
     });
 
-    const [errors, setErrors] = useState<DeviceErrors>({});
+    const [errors, setErrors] = useState<DeviceFormErrors>({});
 
     function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
@@ -30,13 +25,29 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
         const control = event.currentTarget;
-        const value = control instanceof HTMLInputElement && control.type === "checkbox"
-            ? control.checked
-            : control.value;
+
+        if (control instanceof HTMLInputElement && control.type === "checkbox") {
+            setFormData((previousData) => ({
+                ...previousData,
+                isActive: control.checked,
+            }));
+            return;
+        }
+
+        if (control instanceof HTMLSelectElement) {
+            const selectedPlatform = control.value;
+            if (isValidPlatform(selectedPlatform)) {
+                setFormData((previousData) => ({
+                    ...previousData,
+                    platform: selectedPlatform,
+                }));
+            }
+            return;
+        }
 
         setFormData((previousData) => ({
             ...previousData,
-            [control.name]: value,
+            name: control.value,
         }));
     }
 
@@ -95,8 +106,9 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
             </p>
             <div className="actions">
                 <button type="submit">Add device</button>
-                <button type="button"
-                onClick={onCancel}
+                <button
+                    type="button"
+                    onClick={onCancel}
                 >Cancel</button>
             </div>
         </form>

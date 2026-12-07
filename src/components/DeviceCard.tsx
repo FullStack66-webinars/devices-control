@@ -1,10 +1,11 @@
-import {useState} from "react";
-import type {Device} from "../types/device";
+import { useState } from "react";
+import type { Device } from "../types/device";
 
 type DeviceCardProps = {
     device: Device;
     deleteDevice: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
+    toggleDeviceStatus: (id: string) => void;
 };
 
 const getDeviceStatusMessage = (isActive: boolean): string => {
@@ -14,7 +15,8 @@ const getDeviceStatusMessage = (isActive: boolean): string => {
 export default function DeviceCard({
                                        device,
                                        deleteDevice,
-                                       editDevice
+                                       editDevice,
+                                       toggleDeviceStatus,
                                    }: DeviceCardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
@@ -85,6 +87,7 @@ export default function DeviceCard({
 
             <div className="actions">
                 <button
+                    type="button"
                     disabled={isEditing}
                     onClick={handleEdit}
                 >
@@ -92,11 +95,20 @@ export default function DeviceCard({
                 </button>
 
                 <button
+                    type="button"
                     className="danger"
                     disabled={isEditing}
                     onClick={() => deleteDevice(device.id)}
                 >
                     Delete
+                </button>
+
+                <button
+                    type="button"
+                    disabled={isEditing}
+                    onClick={() => toggleDeviceStatus(device.id)}
+                >
+                    {device.isActive ? "Deactivate" : "Activate"}
                 </button>
             </div>
         </article>
