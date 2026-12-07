@@ -1,6 +1,11 @@
-import {PLATFORMS} from "../constants/platforms.js";
-/** @param {string | null} [excludedId] */
-export function validateDeviceName(name, devices, excludedId = null) {
+import {PLATFORMS} from "../constants/platforms";
+import type {Device, DeviceErrors, DeviceFormData} from "../types/device";
+
+export function validateDeviceName(
+    name: unknown,
+    devices: Device[],
+    excludedId: Device["id"] | null = null,
+): string {
     const trimmedName = typeof name === "string" ? name.trim() : "";
     const nameLength = [...trimmedName].length;
 
@@ -17,16 +22,19 @@ export function validateDeviceName(name, devices, excludedId = null) {
     return hasDuplicate ? "A device with this name already exists." : "";
 }
 
-export function validateDevice(formData, devices) {
-    const {name, platform, isActive} = formData ?? {};
-    const errors = {};
+export function validateDevice(
+    formData: DeviceFormData,
+    devices: Device[],
+): DeviceErrors {
+    const {name, platform, isActive}: Partial<DeviceFormData> = formData ?? {};
+    const errors: DeviceErrors = {};
     const nameError = validateDeviceName(name, devices);
 
     if (nameError) {
         errors.name = nameError;
     }
 
-    if (!PLATFORMS.includes(platform)) {
+    if (!PLATFORMS.some(option => option === platform)) {
         errors.platform = "Select a valid operating system.";
     }
 
