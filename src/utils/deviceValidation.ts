@@ -1,6 +1,8 @@
-import {PLATFORMS} from "../constants/platforms.js";
-/** @param {string | null} [excludedId] */
-export function validateDeviceName(name, devices, excludedId = null) {
+import {PLATFORMS} from "../constants/platforms";
+
+import type {Device,DeviceFormData} from "../types/device";
+
+export function validateDeviceName(name:string, devices:Device[], excludedId:Device["id"]| null= null):string {
     const trimmedName = typeof name === "string" ? name.trim() : "";
     const nameLength = [...trimmedName].length;
 
@@ -17,9 +19,14 @@ export function validateDeviceName(name, devices, excludedId = null) {
     return hasDuplicate ? "A device with this name already exists." : "";
 }
 
-export function validateDevice(formData, devices) {
+type DeviceErrors = {
+    name?: string;
+    platform?: string;
+    isActive?: string;
+};
+export function validateDevice(formData:DeviceFormData, devices:Device[]):DeviceErrors {
     const {name, platform, isActive} = formData ?? {};
-    const errors = {};
+    const errors :DeviceErrors = {};
     const nameError = validateDeviceName(name, devices);
 
     if (nameError) {
