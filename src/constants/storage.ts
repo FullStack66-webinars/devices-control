@@ -1,0 +1,1 @@
+export const STORAGE_KEY = 'fs66-devices-v1';

@@ -41,3 +41,16 @@ export function validateDevice(formData: DeviceFormData, devices: Device[]): Dev
 
     return errors;
 }
+
+export function isDevice(value: unknown): value is Device{
+    if (typeof value !== 'object' || value === null ) {
+        return false;
+    }
+    const item = value as Record<string, unknown>;
+    return (
+        typeof item.id === "string" &&
+        typeof item.name === "string" &&
+        PLATFORMS.some(platform => platform === item.platform) &&
+        typeof item.isActive === "boolean"
+    )
+}
