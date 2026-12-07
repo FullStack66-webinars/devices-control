@@ -5,6 +5,7 @@ type DeviceCardProps = {
     device: Device;
     deleteDevice: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
+    onToggleStatus: (id: Device["id"]) => void;
 };
 
 const getDeviceStatusMessage = (isActive: boolean): string => {
@@ -14,7 +15,8 @@ const getDeviceStatusMessage = (isActive: boolean): string => {
 export default function DeviceCard({
                                        device,
                                        deleteDevice,
-                                       editDevice
+                                       editDevice,
+                                       onToggleStatus
                                    }: DeviceCardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
@@ -97,6 +99,10 @@ export default function DeviceCard({
                     onClick={() => deleteDevice(device.id)}
                 >
                     Delete
+                </button>
+
+                <button type="button" onClick={() => onToggleStatus(device.id)}>
+                    {device.isActive ? "Deactivate" : "Activate"}
                 </button>
             </div>
         </article>

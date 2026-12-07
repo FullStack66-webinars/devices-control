@@ -4,10 +4,11 @@ type DeviceListProps = {
     devices: Device[];
     deleteDevice: (id: string) => void;
     editDevice:(id: string, newName: string) => string;
+    onToggleStatus: (id: Device["id"]) => void;
 }
 
 
-export default function DeviceList ({devices, deleteDevice, editDevice}: DeviceListProps) {
+export default function DeviceList ({devices, deleteDevice, editDevice, onToggleStatus}: DeviceListProps) {
     if (devices.length === 0) {
         return <p className="muted">No devices found.</p>;
     }
@@ -20,6 +21,7 @@ export default function DeviceList ({devices, deleteDevice, editDevice}: DeviceL
                     device={device}
                     deleteDevice={deleteDevice}
                     editDevice={editDevice}
+                    onToggleStatus={onToggleStatus}
                 />
             ))}
         </div>
