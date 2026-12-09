@@ -102,11 +102,10 @@ export default function DeviceCard({
                 </button>
 
                 <button
-                    className= {device.isActive ? "active" : "inactive"}
                     disabled={isEditing}
                     onClick={() => deactivateActivateDevice(device.id)}
                 >
-                    {device.isActive ? "Active" : "Inactive"}
+                    {device.isActive ? "Deactivate" : "Activate"}
                 </button>
             </div>
         </article>
