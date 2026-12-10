@@ -105,10 +105,10 @@ devices-control/
 ├── src/
 │   ├── components/
 │   │   ├── DeviceCard.jsx
-│   │   └── DeviceList.jsx
+│   │   └── DeviceList.tsx
 │   ├── data/
 │   │   └── devices.js
-│   ├── App.jsx
+│   ├── App.tsx
 │   ├── App.css
 │   ├── index.css
 │   └── main.jsx
@@ -127,9 +127,9 @@ devices-control/
 | --- | --- |
 | `index.html` | HTML-страница, содержащая контейнер для React |
 | `src/main.jsx` | Точка входа: создание корня React и отображение `App` |
-| `src/App.jsx` | Основной компонент, состояние списка и операции над устройствами |
+| `src/App.tsx` | Основной компонент, состояние списка и операции над устройствами |
 | `src/data/devices.js` | Начальный массив устройств |
-| `src/components/DeviceList.jsx` | Формирование списка карточек, обработка пустого списка |
+| `src/components/DeviceList.tsx` | Формирование списка карточек, обработка пустого списка |
 | `src/components/DeviceCard.jsx` | Отображение устройства, локальное редактирование, кнопка удаления |
 | `src/App.css` | Стили страницы, карточек, кнопок и поля редактирования |
 | `src/index.css` | Общие стили приложения |
@@ -139,7 +139,7 @@ devices-control/
 | `eslint.config.js` | Правила статической проверки JavaScript и React |
 | `.gitignore` | Файлы и папки, которые не должны попадать в Git |
 
-Не стоит помещать весь код в `App.jsx`. Мы разделяем приложение на компоненты, чтобы у каждого из них была понятная ответственность.
+Не стоит помещать весь код в `App.tsx`. Мы разделяем приложение на компоненты, чтобы у каждого из них была понятная ответственность.
 
 ## 6. Модель данных устройства
 
@@ -173,7 +173,7 @@ export const initialDevices = [
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import App from './App.jsx'
+import App from './App.tsx'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
@@ -190,7 +190,7 @@ createRoot(document.getElementById('root')).render(
 
 ## 8. Где хранится список устройств
 
-В [`App.jsx`](https://github.com/FullStack66-webinars/devices-control/blob/7bcc4249e3e65dc6ea0d50d8b42289fb6af440fe/src/App.jsx) используется хук `useState`:
+В [`App.tsx`](https://github.com/FullStack66-webinars/devices-control/blob/7bcc4249e3e65dc6ea0d50d8b42289fb6af440fe/src/App.jsx) используется хук `useState`:
 
 ```jsx
 const [devices, setDevices] = useState(initialDevices);
@@ -220,7 +220,7 @@ flowchart TD
 
 `App` хранит список и функции, которые меняют этот список. `DeviceList` получает данные и функции через props. Затем он передаёт отдельные объекты и обработчики каждому `DeviceCard`.
 
-В `App.jsx`:
+В `App.tsx`:
 
 ```jsx
 <DeviceList
@@ -244,7 +244,7 @@ export default function DeviceList({ devices, deleteDevice, editDevice }) {
 
 ## 10. Как формируется список карточек
 
-В [`DeviceList.jsx`](https://github.com/FullStack66-webinars/devices-control/blob/7bcc4249e3e65dc6ea0d50d8b42289fb6af440fe/src/components/DeviceList.jsx) применяется знакомый метод массива `map()`:
+В [`DeviceList.tsx`](https://github.com/FullStack66-webinars/devices-control/blob/7bcc4249e3e65dc6ea0d50d8b42289fb6af440fe/src/components/DeviceList.jsx) применяется знакомый метод массива `map()`:
 
 ```jsx
 {devices.map((device) => (
@@ -288,7 +288,7 @@ if (devices.length === 0) {
 
 Почему здесь стрелочная функция? Мы хотим вызвать `deleteDevice` только после нажатия кнопки, а не во время рендера карточки. Запись `onClick={deleteDevice(device.id)}` вызвала бы функцию сразу при вычислении JSX.
 
-Сама операция выполняется в `App.jsx`:
+Сама операция выполняется в `App.tsx`:
 
 ```jsx
 function deleteDevice(id) {
@@ -392,7 +392,7 @@ function handleCancelClick() {
 
 ### Обновление родительского состояния
 
-В `App.jsx`:
+В `App.tsx`:
 
 ```jsx
 function editDevice(id, newName) {
@@ -414,7 +414,7 @@ function editDevice(id, newName) {
 
 ## 13. Почему не нужен отдельный state для счётчика
 
-В `App.jsx` количество устройств вычисляется непосредственно из массива:
+В `App.tsx` количество устройств вычисляется непосредственно из массива:
 
 ```jsx
 <p className="summary"> Number of devices: {devices.length}</p>

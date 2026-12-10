@@ -1,5 +1,5 @@
-import DeviceCard from "./DeviceCard.tsx";
-import {Device} from "../types/device.ts";
+import DeviceCard from "./DeviceCard";
+import {Device} from "../types/device";
 
 type DeviceListProps = {
     devices: Device[];
@@ -7,7 +7,7 @@ type DeviceListProps = {
     editDevice: (id: string, newName: string) => string;
 }
 
-export default function DeviceList ({devices, deleteDevice, editDevice}) {
+export default function DeviceList ({devices, deleteDevice, editDevice}: DeviceListProps) {
     if (devices.length === 0) {
         return <p className="muted">No devices found.</p>;
     }
