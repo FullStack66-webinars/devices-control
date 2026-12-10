@@ -3,7 +3,7 @@ import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
 import DeviceForm  from "./components/DeviceForm";
-import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
+import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import {Device, DeviceFormData} from "./types/device";
 
 function countActiveDevices(devices: Device[]):number {
@@ -23,6 +23,11 @@ function App() {
         const name = newName.trim();
         setDevices(prev => prev.map(device => (device.id === id ? {...device, name} : device)));
         return "";
+    }
+
+    function activateDevice(id:string, newStatus: boolean) {
+        const isActive = newStatus;
+        setDevices(prev => prev.map(device => (device.id === id ? {...device, isActive} : device)));
     }
 
     function deleteDevice(id: string):void {
@@ -86,6 +91,7 @@ function App() {
                 devices={devices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
+                activateDevice={activateDevice}
             />
         </main>
     )

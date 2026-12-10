@@ -111,7 +111,7 @@ devices-control/
 │   ├── App.jsx
 │   ├── App.css
 │   ├── index.css
-│   └── main.jsx
+│   └── main.tsx
 ├── .gitignore
 ├── README.md
 ├── eslint.config.js
@@ -126,7 +126,7 @@ devices-control/
 | Файл | Ответственность |
 | --- | --- |
 | `index.html` | HTML-страница, содержащая контейнер для React |
-| `src/main.jsx` | Точка входа: создание корня React и отображение `App` |
+| `src/main.tsx` | Точка входа: создание корня React и отображение `App` |
 | `src/App.jsx` | Основной компонент, состояние списка и операции над устройствами |
 | `src/data/devices.js` | Начальный массив устройств |
 | `src/components/DeviceList.jsx` | Формирование списка карточек, обработка пустого списка |
@@ -167,7 +167,7 @@ export const initialDevices = [
 
 ## 7. Как запускается React
 
-В `index.html` предусмотрен корневой HTML-элемент. В `src/main.jsx` мы создаём корень React:
+В `index.html` предусмотрен корневой HTML-элемент. В `src/main.tsx` мы создаём корень React:
 
 ```jsx
 import { StrictMode } from 'react'

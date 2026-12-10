@@ -100,7 +100,7 @@ c644b21
 Сейчас список доступных платформ находится в файле:
 
 ```text
-src/constants/platforms.js
+src/constants/platforms.ts
 ```
 
 Что нужно сделать:
@@ -129,7 +129,7 @@ macOS
 Сейчас функции проверки данных находятся в файле:
 
 ```text
-src/utils/deviceValidation.js
+src/utils/deviceValidation.ts
 ```
 
 Что нужно сделать:
@@ -207,7 +207,7 @@ src/components/DeviceForm.tsx
 Сейчас точка входа находится в файле:
 
 ```text
-src/main.jsx
+src/main.tsx
 ```
 
 Что нужно сделать:
