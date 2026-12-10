@@ -1,4 +1,11 @@
 import DeviceCard from "./DeviceCard.tsx";
+import {Device} from "../types/device.ts";
+
+type DeviceListProps = {
+    devices: Device[];
+    deleteDevice: (id: string) => void;
+    editDevice: (id: string, newName: string) => string;
+}
 
 export default function DeviceList ({devices, deleteDevice, editDevice}) {
     if (devices.length === 0) {
