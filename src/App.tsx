@@ -2,9 +2,13 @@ import { useState } from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {initialDevices} from "./data/devices";
-import DeviceForm  from "./components/DeviceForm.jsx";
+import DeviceForm  from "./components/DeviceForm.js";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation.js";
 import {Device, DeviceFormData} from "./types/device";
+
+function countActiveDevices(devices: Device[]) {
+    return devices.filter(device => device.isActive).length;
+}
 
 
 function App() {
@@ -75,6 +79,10 @@ function App() {
 
             <p className="summary">
                 Number of devices: {devices.length}
+            </p>
+
+            <p className="summary">
+                Active devices: {countActiveDevices(devices)}
             </p>
 
             <DeviceList

@@ -543,7 +543,7 @@ Phone                 Android       Active
                       [ Edit ] [ Delete ]
 ```
 
-Для формы создадим отдельный компонент `DeviceForm.jsx`. Он будет отвечать за ввод данных, отображение ошибок и передачу проверенных данных в родительский компонент.
+Для формы создадим отдельный компонент `DeviceForm.tsx`. Он будет отвечать за ввод данных, отображение ошибок и передачу проверенных данных в родительский компонент.
 
 Планируемые поля:
 
@@ -679,7 +679,7 @@ git switch -c feature/device-registration
 ```bash
 git status
 git diff
-git add src/components/DeviceForm.jsx
+git add src/components/DeviceForm.tsx
 git commit -m "feat: add device registration form"
 git push -u origin feature/device-registration
 ```
