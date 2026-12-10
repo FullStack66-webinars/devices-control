@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
-import {initialDevices} from "./data/devices";
+import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm  from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
@@ -11,13 +11,21 @@ function countActiveDevices(devices: Device[]):number {
 }
 
 function App() {
-    const [devices, setDevices] = useState<Device[]>(initialDevices);
+    const [loaded] = useState(loadDevices);
+    const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
     useEffect(() =>{
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
     },[activeDeviceCount]);
+
+    useEffect(() =>{
+        if(loaded.canPersist){
+            saveDevices(devices);
+        }
+
+    },[devices, loaded.canPersist]);
 
     function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);

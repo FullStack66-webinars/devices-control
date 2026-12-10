@@ -1,11 +1,10 @@
 import {STORAGE_KEY} from "../constants/storage";
-import {PLATFORMS} from "../constants/platforms";
 import {Device} from "../types/device";
 import {initialDevices} from "../data/devices";
 import {isDevice} from "./deviceValidation";
 
-const storageKey = STORAGE_KEY;
-const platforms = PLATFORMS;
+
+
 
 type LoadResult = {
     devices: Device[];
