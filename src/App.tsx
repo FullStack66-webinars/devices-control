@@ -10,12 +10,15 @@ function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
+type DeviceFilter = "all" | "active" | "inactive";
+
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
     const [persist, setPersist] = useState<boolean>(loaded.canPersist);
+    const [filter, setFilter] = useState<DeviceFilter>("all");
 
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -75,6 +78,17 @@ function App() {
         }
     }
 
+    const filteredDevices = devices.filter(device => {
+        if (filter === "active") {
+            return device.isActive;
+        }
+
+        if (filter === "inactive") {
+            return !device.isActive;
+        }
+
+        return true;
+    });
 
     return (
         <main className="page">
@@ -86,15 +100,19 @@ function App() {
             </header>
 
             {!persist && (
-                <div>
-                    <p>
+                <div className="panel">
+                    <h3>Storage recovery required</h3>
+
+                    <p className="muted">
                         Saved devices could not be loaded.
                         Your changes are not being saved.
                     </p>
-                    <button
-                        onClick={restoreSaving}>
-                        Restore Saving
-                    </button>
+
+                    <div className="actions">
+                        <button onClick={restoreSaving}>
+                            Restore Saving
+                        </button>
+                    </div>
                 </div>
             )}
 
@@ -124,8 +142,30 @@ function App() {
             <p className="summary">
                 Active devices: {countActiveDevices(devices)}
             </p>
+            <div className="actions">
+                <button
+                    className={filter === "all" ? "selected" : ""}
+                    onClick={() => setFilter("all")}
+                >
+                    All
+                </button>
+
+                <button
+                    className={filter === "active" ? "selected" : ""}
+                    onClick={() => setFilter("active")}
+                >
+                    Active
+                </button>
+
+                <button
+                    className={filter === "inactive" ? "selected" : ""}
+                    onClick={() => setFilter("inactive")}
+                >
+                    Inactive
+                </button>
+            </div>
             <DeviceList
-                devices={devices}
+                devices={filteredDevices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
