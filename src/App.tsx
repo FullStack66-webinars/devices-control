@@ -1,12 +1,12 @@
-import { useState, useEffect } from 'react'
+import {useState, useEffect} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
-import DeviceForm  from "./components/DeviceForm";
+import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 
-function countActiveDevices(devices: Device[]):number {
+function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
@@ -15,19 +15,20 @@ function App() {
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
-    useEffect(() =>{
+    const [persist, setPersist] = useState<boolean>(loaded.canPersist);
+
+    useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
-    },[activeDeviceCount]);
+    }, [activeDeviceCount]);
 
-    useEffect(() =>{
-        if(loaded.canPersist){
+    useEffect(() => {
+        if (persist) {
             saveDevices(devices);
         }
+    }, [devices, persist]);
 
-    },[devices, loaded.canPersist]);
-
-    function editDevice(id:string, newName:string):string {
+    function editDevice(id: string, newName: string): string {
         const error = validateDeviceName(newName, devices, id);
         if (error) {
             return error;
@@ -38,7 +39,7 @@ function App() {
         return "";
     }
 
-    function deleteDevice(id: string):void {
+    function deleteDevice(id: string): void {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
@@ -66,6 +67,14 @@ function App() {
         return errors;
     }
 
+    function restoreSaving() {
+        const confirmed = window.confirm("The old saved data " +
+            "will be replaced with the current device list. Continue?")
+        if (confirmed) {
+            setPersist(true)
+        }
+    }
+
 
     return (
         <main className="page">
@@ -75,6 +84,19 @@ function App() {
 
                 <p className="muted">Control devices</p>
             </header>
+
+            {!persist && (
+                <div>
+                    <p>
+                        Saved devices could not be loaded.
+                        Your changes are not being saved.
+                    </p>
+                    <button
+                        onClick={restoreSaving}>
+                        Restore Saving
+                    </button>
+                </div>
+            )}
 
             {
                 !isFormOpen && (
