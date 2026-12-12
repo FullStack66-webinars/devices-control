@@ -69,6 +69,11 @@ function App() {
         return errors;
     }
 
+    function handleConfirmReplace() {
+        setCanPersist(true);
+        setIsConfirmOpen(true);
+    }
+
 
     return (
         <main className="page">
@@ -87,8 +92,22 @@ function App() {
                         {!isConfirmOpen && (
                             <button className="warning-button"
                                     onClick={() => setIsConfirmOpen(true)}>
-                                <b>Continue saving</b>
+                                Continue saving
                             </button>
+                        )}
+                        {isConfirmOpen && (
+                            <>
+                                <p>Replace saved data with the current list?</p>
+                                <p className="replace-text"><b>The old saved data will be lost</b></p>
+                                <button className="warning-button replace"
+                                        onClick={handleConfirmReplace}>
+                                    Replace
+                                </button>
+                                <button className="warning-button cancel"
+                                        onClick={() => setIsConfirmOpen(false)}>
+                                    Cancel
+                                </button>
+                            </>
                         )}
                     </div>
                 )
