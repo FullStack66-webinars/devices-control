@@ -35,6 +35,7 @@ function App() {
 
     const activeDeviceCount = countActiveDevices(devices);
     const filteredDevices = filterDevices(devices, filterType, filterValue);
+    const isFilterDisabled = devices.length === 0;
 
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -60,6 +61,7 @@ function App() {
     }
 
     function deleteDevice(id: string): void {
+        if (devices.length === 1) {setFilterValue('all');}
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
@@ -97,7 +99,7 @@ function App() {
         setFilterValue('all');
     }
 
-    function handleFilterValueChange(event:ChangeEvent<HTMLSelectElement>): void {
+    function handleFilterValueChange(event: ChangeEvent<HTMLSelectElement>): void {
         const selectedValue = event.currentTarget.value;
         if (selectedValue === 'all' || selectedValue === 'active' || selectedValue === 'inactive' || isPlatform(selectedValue)) {
             setFilterValue(selectedValue);
@@ -171,16 +173,22 @@ function App() {
             </p>
             <div className="filters">
                 <label>
-                    <input type="radio" name='filterType' checked={filterType==='status'}
-                    onChange={() => handleFilterTypeChange('status')} />
+                    <input disabled={isFilterDisabled}
+                           type="radio" name='filterType'
+                           checked={filterType === 'status'}
+                           onChange={() => handleFilterTypeChange('status')}/>
                     By status
                 </label>
                 <label>
-                    <input type="radio" name='filterType' checked={filterType==='platform'}
-                    onChange={() => handleFilterTypeChange('platform')} />
+                    <input disabled={isFilterDisabled}
+                           type="radio" name='filterType'
+                           checked={filterType === 'platform'}
+                           onChange={() => handleFilterTypeChange('platform')}/>
                     By platform
                 </label>
-                <select aria-label='filter value' value={filterValue} onChange={handleFilterValueChange}>
+                <select disabled={isFilterDisabled}
+                        aria-label='filter value' value={filterValue}
+                        onChange={handleFilterValueChange}>
                     <option value="all">All</option>
                     {
                         filterType === 'status' ? (

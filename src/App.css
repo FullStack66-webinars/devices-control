@@ -131,6 +131,43 @@
     background: #fbe3b0;
 }
 
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: #fff;
+    border: 1px solid #d9e0e8;
+    border-radius: 12px;
+}
+
+.filters label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.filters select {
+    margin-left: auto;
+    min-width: 140px;
+    padding: 6px 10px;
+    border: 1px solid #d9e0e8;
+    border-radius: 8px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.filters label:has(input:disabled),
+.filters select:disabled {
+    color: #9aa5b1;
+    cursor: not-allowed;
+}
+
 .storage-warning .replace-text {
     color: #922c2c;
 }
