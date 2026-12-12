@@ -5,18 +5,34 @@ import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
+import type {FilterType, FilterValue} from "./types/filter";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
+}
+
+function filterDevices(devices: Device[], filterType: FilterType, filterValue: FilterValue): Device[] {
+    if (filterValue === 'all') return devices;
+    if (filterType === 'status') {
+        if (filterValue === 'active') {
+            return devices.filter((device) => device.isActive);
+        } else return devices.filter((device) => !device.isActive);
+    } else {
+        return devices.filter((device) => device.platform === filterValue);
+    }
 }
 
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [canPersist, setCanPersist] = useState<boolean>(loaded.canPersist);
-    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
-    const [isFormOpen, setIsFormOpen] = useState(false);
+    const [isConfirmOpen, setIsConfirmOpen] = useState<boolean>(false);
+    const [isFormOpen, setIsFormOpen] = useState<boolean>(false);
+    const [filterType, setFilterType] = useState<FilterType>('status');
+    const [filterValue, setFilterValue] = useState<FilterValue>('all');
+
     const activeDeviceCount = countActiveDevices(devices);
+    const filteredDevices = filterDevices(devices, filterType, filterValue);
 
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -137,10 +153,10 @@ function App() {
                 Number of devices: {devices.length}
             </p>
             <p className="summary">
-                Active devices: {countActiveDevices(devices)}
+                Active devices: {activeDeviceCount}
             </p>
             <DeviceList
-                devices={devices}
+                devices={filteredDevices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
