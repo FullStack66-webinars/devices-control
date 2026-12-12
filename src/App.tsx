@@ -10,12 +10,27 @@ function countActiveDevices(devices: Device[]):number {
     return devices.filter(device => device.isActive).length;
 }
 
+type DeviceFilter = "all" | "active" | "inactive";
+
 function App() {
     const [loaded] = useState(loadDevices);
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
+    const [filter, setFilter] = useState<DeviceFilter>("all");
+
+    const filteredDevices = devices.filter(device => {
+        if (filter === "all") {
+            return true;
+        } else if (filter === "active") {
+            return device.isActive;
+        } else if (filter === "inactive") {
+            return !device.isActive;
+        }
+        return false;
+    });
+
     useEffect(() =>{
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
@@ -118,8 +133,15 @@ function App() {
             <p className="summary">
                 Active devices: {countActiveDevices(devices)}
             </p>
+            <div className="actions">
+                <select className="device-filter" value={filter} onChange={e => setFilter(e.target.value as DeviceFilter)}>
+                    <option value="all">All</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
             <DeviceList
-                devices={devices}
+                devices={filteredDevices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}

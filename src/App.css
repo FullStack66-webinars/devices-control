@@ -93,3 +93,13 @@
     margin-top: 4px;
     color: #922c2c;
 }
+.device-filter {
+    border: 0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    background: #315d94;
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    margin-bottom: 16px;
+}
