@@ -12,6 +12,7 @@ function countActiveDevices(devices: Device[]):number {
 
 function App() {
     const [loaded] = useState(loadDevices);
+    const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
@@ -21,11 +22,11 @@ function App() {
     },[activeDeviceCount]);
 
     useEffect(() =>{
-        if(loaded.canPersist){
+        if(canPersist){
             saveDevices(devices);
         }
 
-    },[devices, loaded.canPersist]);
+    },[devices, canPersist]);
 
     function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);
@@ -65,7 +66,15 @@ function App() {
         setIsFormOpen(false);
         return errors;
     }
-
+    function restoreSaving(): void {
+        const confirmed = window.confirm("Overwrite saved devices?");
+        if (!confirmed) {
+            return;
+        }
+        if (saveDevices(devices)){
+        setCanPersist(true);
+        }
+    }
 
     return (
         <main className="page">
@@ -75,7 +84,14 @@ function App() {
 
                 <p className="muted">Control devices</p>
             </header>
-
+            {!canPersist && (
+                <div>
+                    <p className="muted">
+                        Saving is disabled. Your changes are not being saved.
+                    </p>
+                    <button onClick={restoreSaving}>Restore saving</button>
+                </div>
+            )}
             {
                 !isFormOpen && (
                     <div className="actions">
