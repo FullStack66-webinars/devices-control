@@ -35,7 +35,9 @@ function App() {
 
     const activeDeviceCount = countActiveDevices(devices);
     const filteredDevices = filterDevices(devices, filterType, filterValue);
-    const isFilterDisabled = devices.length === 0;
+    const hasNoDevices = devices.length === 0;
+    const emptyMessage = hasNoDevices ?
+         'No devices yet. Add your first device...' : 'No devices match the selected filter';
 
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -173,20 +175,20 @@ function App() {
             </p>
             <div className="filters">
                 <label>
-                    <input disabled={isFilterDisabled}
+                    <input disabled={hasNoDevices}
                            type="radio" name='filterType'
                            checked={filterType === 'status'}
                            onChange={() => handleFilterTypeChange('status')}/>
                     By status
                 </label>
                 <label>
-                    <input disabled={isFilterDisabled}
+                    <input disabled={hasNoDevices}
                            type="radio" name='filterType'
                            checked={filterType === 'platform'}
                            onChange={() => handleFilterTypeChange('platform')}/>
                     By platform
                 </label>
-                <select disabled={isFilterDisabled}
+                <select disabled={hasNoDevices}
                         aria-label='filter value' value={filterValue}
                         onChange={handleFilterValueChange}>
                     <option value="all">All</option>
@@ -209,6 +211,7 @@ function App() {
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
+                emptyMessage={emptyMessage}
             />
         </main>
     )
