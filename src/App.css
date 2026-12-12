@@ -93,3 +93,43 @@
     margin-top: 4px;
     color: #922c2c;
 }
+
+.storage-warning {
+    background: #fff6e0;
+    border: 1px solid #f0c36d;
+    border-left: 4px solid #d99a1e;
+    border-radius: 12px;
+    color: #6b4a00;
+    margin-top: 20px;
+    padding: 12px 16px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+.storage-warning p {
+    margin: 0;
+}
+
+.storage-warning p + p {
+    margin-top: 8px;
+}
+
+.warning-button {
+    margin-top: 12px;
+    padding: 5px 12px;
+    border: 1px solid #d99a1e;
+    border-radius: 8px;
+    background: transparent;
+    color: #6b4a00;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.warning-button:hover {
+    background: #fbe3b0;
+}
+
+.warning-button + .warning-button {
+    margin-left: 8px;
+}

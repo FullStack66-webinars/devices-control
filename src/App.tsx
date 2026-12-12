@@ -1,33 +1,36 @@
-import { useState, useEffect } from 'react'
+import {useState, useEffect} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
-import DeviceForm  from "./components/DeviceForm";
+import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 
-function countActiveDevices(devices: Device[]):number {
+function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
+    const [canPersist, setCanPersist] = useState<boolean>(loaded.canPersist);
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
-    useEffect(() =>{
+
+    useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
-    },[activeDeviceCount]);
+    }, [activeDeviceCount]);
 
-    useEffect(() =>{
-        if(loaded.canPersist){
+    useEffect(() => {
+        if (canPersist) {
             saveDevices(devices);
         }
 
-    },[devices, loaded.canPersist]);
+    }, [devices, canPersist]);
 
-    function editDevice(id:string, newName:string):string {
+    function editDevice(id: string, newName: string): string {
         const error = validateDeviceName(newName, devices, id);
         if (error) {
             return error;
@@ -38,7 +41,7 @@ function App() {
         return "";
     }
 
-    function deleteDevice(id: string):void {
+    function deleteDevice(id: string): void {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
@@ -75,6 +78,21 @@ function App() {
 
                 <p className="muted">Control devices</p>
             </header>
+
+            {
+                !canPersist && (
+                    <div role="alert" className="storage-warning">
+                        <p>⚠️ <b>Failed to load saved data</b> ⚠️</p>
+                        <p>Showing the initial list with saving disabled</p>
+                        {!isConfirmOpen && (
+                            <button className="warning-button"
+                                    onClick={() => setIsConfirmOpen(true)}>
+                                <b>Continue saving</b>
+                            </button>
+                        )}
+                    </div>
+                )
+            }
 
             {
                 !isFormOpen && (
