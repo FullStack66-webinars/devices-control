@@ -6,6 +6,8 @@ import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import type {FilterType, FilterValue} from "./types/filter";
+import {isPlatform, PLATFORMS} from "./constants/platforms";
+import type {ChangeEvent} from "react";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -87,7 +89,19 @@ function App() {
 
     function handleConfirmReplace() {
         setCanPersist(true);
-        setIsConfirmOpen(true);
+        setIsConfirmOpen(false);
+    }
+
+    function handleFilterTypeChange(newType: FilterType): void {
+        setFilterType(newType);
+        setFilterValue('all');
+    }
+
+    function handleFilterValueChange(event:ChangeEvent<HTMLSelectElement>): void {
+        const selectedValue = event.currentTarget.value;
+        if (selectedValue === 'all' || selectedValue === 'active' || selectedValue === 'inactive' || isPlatform(selectedValue)) {
+            setFilterValue(selectedValue);
+        }
     }
 
 
@@ -155,6 +169,33 @@ function App() {
             <p className="summary">
                 Active devices: {activeDeviceCount}
             </p>
+            <div className="filters">
+                <label>
+                    <input type="radio" name='filterType' checked={filterType==='status'}
+                    onChange={() => handleFilterTypeChange('status')} />
+                    By status
+                </label>
+                <label>
+                    <input type="radio" name='filterType' checked={filterType==='platform'}
+                    onChange={() => handleFilterTypeChange('platform')} />
+                    By platform
+                </label>
+                <select aria-label='filter value' value={filterValue} onChange={handleFilterValueChange}>
+                    <option value="all">All</option>
+                    {
+                        filterType === 'status' ? (
+                            <>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                            </>
+                        ) : (
+                            PLATFORMS.map((platform) => (
+                                <option key={platform} value={platform}>{platform}</option>
+                            ))
+                        )
+                    }
+                </select>
+            </div>
             <DeviceList
                 devices={filteredDevices}
                 deleteDevice={deleteDevice}
