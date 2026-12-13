@@ -19,7 +19,17 @@ function App() {
     const [activityFilter, setActivityFilter] = useState("all");
 
     const activeDeviceCount = countActiveDevices(devices);
-    
+      const visibleDevices=devices.filter(device => {
+        if (activityFilter === "all"){
+            return true;
+        }
+        if (activityFilter === "active"){
+            return  device.isActive ;
+        }
+        if (activityFilter === "inactive"){
+            return  !device.isActive;
+        }
+    })
     useEffect(() =>{
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
@@ -129,7 +139,7 @@ function App() {
                 <option value="inactive">Inactive</option>
             </select>
             <DeviceList
-                devices={devices}
+                devices={visibleDevices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
