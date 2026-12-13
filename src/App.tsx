@@ -88,6 +88,12 @@ function App() {
         return true;
     });
 
+
+    const emptyMessage = devices.length === 0
+        ? "No devices yet. Add your first device."
+        : "No devices match this filter.";
+
+
     return (
         <main className="page">
             <header>
@@ -150,6 +156,7 @@ function App() {
 
             <DeviceList
                 devices={visibleDevices}
+                emptyMessage={emptyMessage}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
