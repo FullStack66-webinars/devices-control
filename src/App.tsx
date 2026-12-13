@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import type { ChangeEvent } from 'react';
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
@@ -15,6 +16,8 @@ function App() {
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    const [activityFilter, setActivityFilter] = useState("all");
+
     const activeDeviceCount = countActiveDevices(devices);
     
     useEffect(() =>{
@@ -73,6 +76,9 @@ function App() {
             "Do you want to continue?")){
       setCanPersist(true);
     }  }
+    const handleActivityFilterChange=(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>)=>{
+        setActivityFilter(event.target.value);
+    }
 
 
     return (
@@ -117,6 +123,11 @@ function App() {
             <p className="summary">
                 Active devices: {countActiveDevices(devices)}
             </p>
+            <select value= {activityFilter} onChange={handleActivityFilterChange}>
+                <option value="all">All</option>
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+            </select>
             <DeviceList
                 devices={devices}
                 deleteDevice={deleteDevice}
