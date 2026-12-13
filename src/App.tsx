@@ -10,12 +10,28 @@ function countActiveDevices(devices: Device[]):number {
     return devices.filter(device => device.isActive).length;
 }
 
+type ActivityFilter = 'all' | 'active' | 'inactive';
+
 function App() {
+    const [activityFilter, setActivityFilter] = useState<ActivityFilter>('all');
     const [loaded] = useState(loadDevices);
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
+
+    const visibleDevices = devices.filter(device => {
+        if (activityFilter === 'all') {
+            return true;
+        }
+
+        if (activityFilter === 'active') {
+            return device.isActive;
+        }
+
+        return !device.isActive;
+    });
+
     useEffect(() =>{
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
@@ -120,14 +136,29 @@ function App() {
                 Number of devices: {devices.length}
             </p>
             <p className="summary">
-                Active devices: {countActiveDevices(devices)}
+                Active devices: {activeDeviceCount}
             </p>
-            <DeviceList
-                devices={devices}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <label>
+                Filter by activity{' '}
+                <select
+                    value={activityFilter}
+                    onChange={event => setActivityFilter(event.target.value as ActivityFilter)}
+                >
+                    <option value="all">All</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </label>
+            {activityFilter !== 'all' && visibleDevices.length === 0 ? (
+                <p className="muted" role="status">No devices match this filter.</p>
+            ) : (
+                <DeviceList
+                    devices={visibleDevices}
+                    deleteDevice={deleteDevice}
+                    editDevice={editDevice}
+                    toggleDeviceStatus={toggleDeviceStatus}
+                />
+            )}
         </main>
     )
 }
