@@ -10,11 +10,14 @@ function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
+type ActivityFilter = "all" | "active" | "inactive";
+
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const activeDeviceCount = countActiveDevices(devices);
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -75,6 +78,16 @@ function App() {
         setCanPersist(true);
     }
 
+    const visibleDevices = devices.filter(device => {
+        if (activityFilter === "active") {
+            return device.isActive;
+        }
+        if (activityFilter === "inactive") {
+            return !device.isActive;
+        }
+        return true;
+    });
+
     return (
         <main className="page">
             <header>
@@ -119,8 +132,24 @@ function App() {
             <p className="summary">
                 Active devices: {countActiveDevices(devices)}
             </p>
+
+            <div className="actions">
+                <button onClick={() => setActivityFilter("all")}
+                        disabled={activityFilter === "all"}>
+                    All
+                </button>
+                <button onClick={() => setActivityFilter("active")}
+                        disabled={activityFilter === "active"}>
+                    Active
+                </button>
+                <button onClick={() => setActivityFilter("inactive")}
+                        disabled={activityFilter === "inactive"}>
+                    Inactive
+                </button>
+            </div>
+
             <DeviceList
-                devices={devices}
+                devices={visibleDevices}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
