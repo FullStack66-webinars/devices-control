@@ -13,6 +13,7 @@ function countActiveDevices(devices: Device[]):number {
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
+    const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
     useEffect(() =>{
@@ -21,11 +22,11 @@ function App() {
     },[activeDeviceCount]);
 
     useEffect(() =>{
-        if(loaded.canPersist){
+        if(canPersist){
             saveDevices(devices);
         }
 
-    },[devices, loaded.canPersist]);
+    },[devices, canPersist]);
 
     function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);
