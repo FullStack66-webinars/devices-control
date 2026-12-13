@@ -67,6 +67,13 @@ function App() {
         return errors;
     }
 
+    function enableSaving() {
+        const confirmed = window.confirm("The old saved data will be replaced with the current list. Continue?");
+        if (!confirmed) {
+            return;
+        }
+        setCanPersist(true);
+    }
 
     return (
         <main className="page">
@@ -81,6 +88,7 @@ function App() {
                 !canPersist && (
                     <div className="warning">
                         <p> Saved devices could not be loaded. Your changes are not being saved right now.</p>
+                        <button onClick={enableSaving}>Continue saving</button>
                     </div>
                 )
             }
