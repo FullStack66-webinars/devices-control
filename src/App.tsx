@@ -19,6 +19,7 @@ function App() {
     const [activityFilter, setActivityFilter] = useState("all");
 
     const activeDeviceCount = countActiveDevices(devices);
+    const inactiveDeviceCount=devices.length-activeDeviceCount;
       const visibleDevices=devices.filter(device => {
         if (activityFilter === "all"){
             return true;
@@ -132,6 +133,9 @@ function App() {
             </p>
             <p className="summary">
                 Active devices: {countActiveDevices(devices)}
+            </p>
+              <p className="summary">
+                Inactive devices: {inactiveDeviceCount}
             </p>
             <select value= {activityFilter} onChange={handleActivityFilterChange}>
                 <option value="all">All</option>
