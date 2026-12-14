@@ -18,6 +18,7 @@ function App() {
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
+    const [searchQuery, setSearchQuery] = useState("");
     const activeDeviceCount = countActiveDevices(devices);
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -79,6 +80,10 @@ function App() {
     }
 
     const visibleDevices = devices.filter(device => {
+        const query = searchQuery.trim().toLowerCase();
+        const matchesName = device.name.toLowerCase().includes(query);
+        if(!matchesName) return false;
+
         if (activityFilter === "active") {
             return device.isActive;
         }
@@ -91,7 +96,7 @@ function App() {
 
     const emptyMessage = devices.length === 0
         ? "No devices yet. Add your first device."
-        : "No devices match this filter.";
+        : "No devices match your search and filters.";
 
 
     return (
@@ -138,7 +143,14 @@ function App() {
             <p className="summary">
                 Active devices: {countActiveDevices(devices)}
             </p>
-
+            <label>
+                Search by name{" "}
+                <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.currentTarget.value)}
+                />
+            </label>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
