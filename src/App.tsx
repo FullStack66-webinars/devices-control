@@ -6,6 +6,8 @@ import DeviceForm  from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 
+type StatusFilter = 'all' | 'active' | 'inactive';
+
 function countActiveDevices(devices: Device[]):number {
     return devices.filter(device => device.isActive).length;
 }
@@ -13,19 +15,32 @@ function countActiveDevices(devices: Device[]):number {
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
+    const [canPersist, setCanPersist] = useState<boolean>(loaded.canPersist);
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
     const [isFormOpen, setIsFormOpen] = useState(false);
+
     const activeDeviceCount = countActiveDevices(devices);
+
     useEffect(() =>{
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
     },[activeDeviceCount]);
 
     useEffect(() =>{
-        if(loaded.canPersist){
+        if(canPersist){
             saveDevices(devices);
         }
+    },[devices, canPersist]);
 
-    },[devices, loaded.canPersist]);
+    function handleRestoreStorage(): void {
+        const isConfirmed = window.confirm(
+            "Saved data in localStorage will be overwritten with the current list of devices. Continue?"
+        );
+
+        if (isConfirmed) {
+            setCanPersist(true);
+        }
+    }
 
     function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);
@@ -66,6 +81,11 @@ function App() {
         return errors;
     }
 
+    const visibleDevices = devices.filter(device => {
+        if (statusFilter === 'active') return device.isActive;
+        if (statusFilter === 'inactive') return !device.isActive;
+        return true;
+    });
 
     return (
         <main className="page">
@@ -75,6 +95,18 @@ function App() {
 
                 <p className="muted">Control devices</p>
             </header>
+
+            {!canPersist && (
+                <div className="storage-warning" role="alert">
+                    <p>
+                        <strong>Warning:</strong> Failed to load saved devices from localStorage.
+                        Changes to the list are currently <strong>not saved</strong> so that the previous record is not overwritten.
+                    </p>
+                    <button type="button" onClick={handleRestoreStorage}>
+                        Restore saving
+                    </button>
+                </div>
+            )}
 
             {
                 !isFormOpen && (
@@ -100,14 +132,32 @@ function App() {
                 Number of devices: {devices.length}
             </p>
             <p className="summary">
-                Active devices: {countActiveDevices(devices)}
+                Active devices: {activeDeviceCount}
             </p>
-            <DeviceList
-                devices={devices}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+
+            <div className="filter-bar">
+                <label htmlFor="status-filter">Filter by status: </label>
+                <select
+                    id="status-filter"
+                    value={statusFilter}
+                    onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+                >
+                    <option value="all">All</option>
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                </select>
+            </div>
+
+            {devices.length > 0 && visibleDevices.length === 0 ? (
+                <p className="muted">No devices match the selected filter.</p>
+            ) : (
+                <DeviceList
+                    devices={visibleDevices}
+                    deleteDevice={deleteDevice}
+                    editDevice={editDevice}
+                    toggleDeviceStatus={toggleDeviceStatus}
+                />
+            )}
         </main>
     )
 }
