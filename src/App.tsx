@@ -5,6 +5,7 @@ import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
+import {Route, Routes, Link} from "react-router";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -79,8 +80,9 @@ function App() {
         setCanPersist(true);
     }
 
+    const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
-        const query = searchQuery.trim().toLowerCase();
+
         const matchesName = device.name.toLowerCase().includes(query);
         if(!matchesName) return false;
 
@@ -99,7 +101,7 @@ function App() {
         : "No devices match your search and filters.";
 
 
-    return (
+    const devicePage = (
         <main className="page">
             <header>
                 <p className="kicker">My devices lab</p>
@@ -137,12 +139,7 @@ function App() {
                 )
             }
 
-            <p className="summary">
-                Number of devices: {devices.length}
-            </p>
-            <p className="summary">
-                Active devices: {countActiveDevices(devices)}
-            </p>
+
             <label>
                 Search by name{" "}
                 <input
@@ -174,7 +171,36 @@ function App() {
                 toggleDeviceStatus={toggleDeviceStatus}
             />
         </main>
+    );
+    const summaryPage = (
+        <main className="page">
+            <h1>Device summary</h1>
+            <p className="summary">
+                Number of devices: {devices.length}
+            </p>
+            <p className="summary">
+                Active devices: {activeDeviceCount}
+            </p>
+            <p className="summary">
+                Inactive devices: {devices.length - activeDeviceCount}
+            </p>
+        </main>
+    );
+
+    return (
+        <>
+            <nav className = "actions">
+                <Link to="/">Devices</Link>
+                <Link to="/summary">Summary</Link>
+            </nav>
+        <Routes>
+            <Route path="/" element={devicePage}/>
+            <Route path="/summary" element={summaryPage}/>
+        </Routes>
+        </>
     )
+
+        ;
 }
 
 export default App
