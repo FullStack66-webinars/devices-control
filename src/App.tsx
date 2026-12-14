@@ -1,33 +1,37 @@
-import { useState, useEffect } from 'react'
+import {useState, useEffect} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
-import DeviceForm  from "./components/DeviceForm";
+import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 
-function countActiveDevices(devices: Device[]):number {
+function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
+
+type ActivityFilter = "all" | "active" | "inactive";
 
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
+    const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [isFormOpen, setIsFormOpen] = useState(false);
+    const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const activeDeviceCount = countActiveDevices(devices);
-    useEffect(() =>{
+    useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
-    },[activeDeviceCount]);
+    }, [activeDeviceCount]);
 
-    useEffect(() =>{
-        if(loaded.canPersist){
+    useEffect(() => {
+        if (canPersist) {
             saveDevices(devices);
         }
 
-    },[devices, loaded.canPersist]);
+    }, [devices, canPersist]);
 
-    function editDevice(id:string, newName:string):string {
+    function editDevice(id: string, newName: string): string {
         const error = validateDeviceName(newName, devices, id);
         if (error) {
             return error;
@@ -38,7 +42,7 @@ function App() {
         return "";
     }
 
-    function deleteDevice(id: string):void {
+    function deleteDevice(id: string): void {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
@@ -66,6 +70,29 @@ function App() {
         return errors;
     }
 
+    function enableSaving() {
+        const confirmed = window.confirm("The old saved data will be replaced with the current list. Continue?");
+        if (!confirmed) {
+            return;
+        }
+        setCanPersist(true);
+    }
+
+    const visibleDevices = devices.filter(device => {
+        if (activityFilter === "active") {
+            return device.isActive;
+        }
+        if (activityFilter === "inactive") {
+            return !device.isActive;
+        }
+        return true;
+    });
+
+
+    const emptyMessage = devices.length === 0
+        ? "No devices yet. Add your first device."
+        : "No devices match this filter.";
+
 
     return (
         <main className="page">
@@ -75,6 +102,15 @@ function App() {
 
                 <p className="muted">Control devices</p>
             </header>
+
+            {
+                !canPersist && (
+                    <div className="warning">
+                        <p> Saved devices could not be loaded. Your changes are not being saved right now.</p>
+                        <button onClick={enableSaving}>Continue saving</button>
+                    </div>
+                )
+            }
 
             {
                 !isFormOpen && (
@@ -102,8 +138,25 @@ function App() {
             <p className="summary">
                 Active devices: {countActiveDevices(devices)}
             </p>
+
+            <div className="actions">
+                <button onClick={() => setActivityFilter("all")}
+                        disabled={activityFilter === "all"}>
+                    All
+                </button>
+                <button onClick={() => setActivityFilter("active")}
+                        disabled={activityFilter === "active"}>
+                    Active
+                </button>
+                <button onClick={() => setActivityFilter("inactive")}
+                        disabled={activityFilter === "inactive"}>
+                    Inactive
+                </button>
+            </div>
+
             <DeviceList
-                devices={devices}
+                devices={visibleDevices}
+                emptyMessage={emptyMessage}
                 deleteDevice={deleteDevice}
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
