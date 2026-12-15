@@ -197,16 +197,25 @@ function App() {
             </p>
         </main>
     );
-
+      const notFoundPage= (
+          <main className="page">
+              <h1>404 — Page Not Found</h1>
+              <p>The page you are looking for does not exist!</p>
+                     <Link to="/">Back to devices</Link>
+              
+          </main>
+      ) ;
     return (
         <>
             <nav className = "actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
+
             </nav>
         <Routes>
             <Route path="/" element={devicePage}/>
             <Route path="/summary" element={summaryPage}/>
+            <Route path="*"   element={notFoundPage}/>
         </Routes>
         </>
     )
