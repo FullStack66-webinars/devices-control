@@ -1,6 +1,7 @@
 import {useState, useEffect} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
+import DeviceFilters, {type ActivityFilter} from "./components/DeviceFilters";
 import Navbar from "./components/Navbar";
 import NotFoundPage from "./pages/NotFoundPage";
 import SummaryPage from "./pages/SummaryPage";
@@ -13,8 +14,6 @@ import {Route, Routes, useSearchParams} from "react-router";
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
-
-type ActivityFilter = "all" | "active" | "inactive";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -159,36 +158,15 @@ function App() {
                 )
             }
 
-
-            <label>
-                Search by name{" "}
-                <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => updateFilters(event.currentTarget.value, activityFilter, true)}
-                />
-            </label>
-            <p className="muted" role="status">
-                Showing {visibleDevices.length} of {devices.length} devices
-            </p>
-            <div className="actions">
-                <button onClick={() => updateFilters(searchQuery, "all")}
-                        disabled={activityFilter === "all"}>
-                    All
-                </button>
-                <button onClick={() => updateFilters(searchQuery, "active")}
-                        disabled={activityFilter === "active"}>
-                    Active
-                </button>
-                <button onClick={() => updateFilters(searchQuery, "inactive")}
-                        disabled={activityFilter === "inactive"}>
-                    Inactive
-                </button>
-                <button onClick={() => updateFilters("", "all")}
-                        disabled={searchQuery === "" && activityFilter === "all"}>
-                    Reset filters
-                </button>
-            </div>
+            <DeviceFilters
+                searchQuery={searchQuery}
+                activityFilter={activityFilter}
+                visibleCount={visibleDevices.length}
+                total={devices.length}
+                onSearchChange={search => updateFilters(search, activityFilter, true)}
+                onActivityChange={filter => updateFilters(searchQuery, filter)}
+                onReset={() => updateFilters("", "all")}
+            />
 
             <DeviceList
                 devices={visibleDevices}
