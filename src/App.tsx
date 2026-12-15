@@ -2,11 +2,12 @@ import {useState, useEffect} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import Navbar from "./components/Navbar";
+import NotFoundPage from "./pages/NotFoundPage";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
-import {Route, Routes, Link} from "react-router";
+import {Route, Routes} from "react-router";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -199,21 +200,13 @@ function App() {
         </main>
     );
 
-    const notFoundPage = (
-        <main className="page">
-            <h1>404 — Page Not Found</h1>
-            <p>We couldn't find a page at this address.</p>
-            <Link to="/">Back to devices</Link>
-        </main>
-    );
-
     return (
         <>
             <Navbar/>
             <Routes>
                 <Route path="/" element={devicePage}/>
                 <Route path="/summary" element={summaryPage}/>
-                <Route path="*" element={notFoundPage}/>
+                <Route path="*" element={<NotFoundPage/>}/>
             </Routes>
         </>
     );

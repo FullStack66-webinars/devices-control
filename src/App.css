@@ -34,6 +34,25 @@
     border-bottom-color: currentColor;
 }
 
+.not-found {
+    text-align: center;
+    padding-top: clamp(48px, 12vh, 120px);
+}
+
+.not-found a {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 12px 18px;
+    border-radius: 8px;
+    background: #315d94;
+    color: #fff;
+    text-decoration: none;
+}
+
+.not-found a:hover {
+    text-decoration: underline;
+}
+
 .summary {
     font-weight: bold;
     margin: 24px 0 16px;
