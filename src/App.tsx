@@ -79,6 +79,10 @@ function App() {
         }
         setCanPersist(true);
     }
+    const handleResetFilters=():void=>{
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
 
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
@@ -137,9 +141,9 @@ function App() {
                         onCancel={() => setIsFormOpen(false)}
                     />
                 )
+
             }
-
-
+            <div className="search-row">
             <label>
                 Search by name{" "}
                 <input
@@ -148,6 +152,10 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+           <button onClick={handleResetFilters}
+                   disabled={ searchQuery==="" &&  activityFilter==="all" }>
+                   Reset filters</button>
+            </div>
             <p className="device-count">
                 Showing {visibleDevices.length} of {devices.length} devices
             </p>
