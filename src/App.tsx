@@ -199,6 +199,14 @@ function App() {
         </main>
     );
 
+    const notFoundPage = (
+        <main className="page">
+            <h1>404 — Page Not Found</h1>
+            <p>We couldn't find a page at this address.</p>
+            <Link to="/">Back to devices</Link>
+        </main>
+    );
+
     return (
         <>
             <nav className = "actions">
@@ -208,6 +216,7 @@ function App() {
         <Routes>
             <Route path="/" element={devicePage}/>
             <Route path="/summary" element={summaryPage}/>
+            <Route path="*" element={notFoundPage}/>
         </Routes>
         </>
     )
