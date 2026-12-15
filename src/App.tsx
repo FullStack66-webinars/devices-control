@@ -163,6 +163,10 @@ function App() {
                 </button>
             </div>
 
+            <p className="summary">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
+
             <DeviceList
                 devices={visibleDevices}
                 emptyMessage={emptyMessage}
