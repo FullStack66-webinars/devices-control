@@ -80,6 +80,11 @@ function App() {
         setCanPersist(true);
     }
 
+    function resetFilters() {
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
+
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
 
@@ -163,6 +168,10 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button onClick={resetFilters}
+                        disabled={searchQuery === "" && activityFilter === "all"}>
+                    Reset filters
                 </button>
             </div>
 
