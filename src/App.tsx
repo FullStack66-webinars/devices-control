@@ -89,7 +89,7 @@ function App() {
     const visibleDevices = devices.filter(device => {
 
         const matchesName = device.name.toLowerCase().includes(query);
-        if(!matchesName) return false;
+        if (!matchesName) return false;
 
         if (activityFilter === "active") {
             return device.isActive;
@@ -167,7 +167,7 @@ function App() {
                     Inactive
                 </button>
                 <button onClick={resetFilters}
-                        disabled={searchQuery.length === 0 && activityFilter === "all" }>
+                        disabled={searchQuery.length === 0 && activityFilter === "all"}>
                     Reset filters
                 </button>
             </div>
@@ -200,16 +200,30 @@ function App() {
         </main>
     );
 
+    const notFoundPage = (
+        <main className="page">
+            <header>
+                <h1>404 - Page Not Found</h1>
+                <p className="kicker">
+                    The page you are looking for does not exist.
+                </p>
+                <Link to="/">Back to devices</Link>
+            </header>
+        </main>
+    );
+
+
     return (
         <>
-            <nav className = "actions">
+            <nav className="actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
             </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-        </Routes>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={notFoundPage}/>
+            </Routes>
         </>
     )
 
