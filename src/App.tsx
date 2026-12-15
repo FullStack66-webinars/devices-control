@@ -1,6 +1,7 @@
 import {useState, useEffect} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
+import Navbar from "./components/Navbar";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
@@ -109,7 +110,6 @@ function App() {
     const devicePage = (
         <main className="page">
             <header>
-                <p className="kicker">My devices lab</p>
                 <h1>My devices</h1>
 
                 <p className="muted">Control devices</p>
@@ -209,19 +209,14 @@ function App() {
 
     return (
         <>
-            <nav className = "actions">
-                <Link to="/">Devices</Link>
-                <Link to="/summary">Summary</Link>
-            </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-            <Route path="*" element={notFoundPage}/>
-        </Routes>
+            <Navbar/>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={notFoundPage}/>
+            </Routes>
         </>
-    )
-
-        ;
+    );
 }
 
 export default App
