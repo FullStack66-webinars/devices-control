@@ -1,15 +1,13 @@
 import {useState, useEffect} from 'react'
 import './App.css'
-import DeviceList from "./components/DeviceList";
-import DeviceFilters, {type ActivityFilter} from "./components/DeviceFilters";
+import DevicesPage from "./pages/DevicesPage";
 import Navbar from "./components/Navbar";
 import NotFoundPage from "./pages/NotFoundPage";
 import SummaryPage from "./pages/SummaryPage";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
-import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
-import {Route, Routes, useSearchParams} from "react-router";
+import {Route, Routes} from "react-router";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -20,11 +18,6 @@ function App() {
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [searchParams, setSearchParams] = useSearchParams();
-    const searchQuery = searchParams.get("search") ?? "";
-    const activity = searchParams.get("activity");
-    const activityFilter: ActivityFilter =
-        activity === "active" || activity === "inactive" ? activity : "all";
     const activeDeviceCount = countActiveDevices(devices);
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -85,104 +78,23 @@ function App() {
         setCanPersist(true);
     }
 
-    function updateFilters(search: string, filter: ActivityFilter, replace = false) {
-        const params = new URLSearchParams(searchParams);
-        if (search === "") {
-            params.delete("search");
-        } else {
-            params.set("search", search);
-        }
-        if (filter === "all") {
-            params.delete("activity");
-        } else {
-            params.set("activity", filter);
-        }
-        setSearchParams(params, {replace});
-    }
-
-    const query = searchQuery.trim().toLowerCase();
-    const visibleDevices = devices.filter(device => {
-
-        const matchesName = device.name.toLowerCase().includes(query);
-        if(!matchesName) return false;
-
-        if (activityFilter === "active") {
-            return device.isActive;
-        }
-        if (activityFilter === "inactive") {
-            return !device.isActive;
-        }
-        return true;
-    });
-
-
-    const emptyMessage = devices.length === 0
-        ? "No devices yet. Add your first device."
-        : "No devices match your search and filters.";
-
-
-    const devicePage = (
-        <main className="page">
-            <header>
-                <h1>My devices</h1>
-
-                <p className="muted">Control devices</p>
-            </header>
-
-            {
-                !canPersist && (
-                    <div className="warning">
-                        <p> Saved devices could not be loaded. Your changes are not being saved right now.</p>
-                        <button onClick={enableSaving}>Continue saving</button>
-                    </div>
-                )
-            }
-
-            {
-                !isFormOpen && (
-                    <div className="actions">
-                        <button
-                            onClick={() => setIsFormOpen(true)}>
-                            Add Device
-                        </button>
-                    </div>
-                )
-            }
-
-            {
-                isFormOpen && (
-                    <DeviceForm
-                        onAdd={addDevice}
-                        onCancel={() => setIsFormOpen(false)}
-                    />
-                )
-            }
-
-            <DeviceFilters
-                searchQuery={searchQuery}
-                activityFilter={activityFilter}
-                visibleCount={visibleDevices.length}
-                total={devices.length}
-                onSearchChange={search => updateFilters(search, activityFilter, true)}
-                onActivityChange={filter => updateFilters(searchQuery, filter)}
-                onReset={() => updateFilters("", "all")}
-            />
-
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
-        </main>
-    );
-
     return (
         <>
             <Navbar/>
             <Routes>
-                <Route path="/" element={devicePage}/>
+                <Route path="/" element={
+                    <DevicesPage
+                        devices={devices}
+                        canPersist={canPersist}
+                        enableSaving={enableSaving}
+                        isFormOpen={isFormOpen}
+                        setIsFormOpen={setIsFormOpen}
+                        addDevice={addDevice}
+                        editDevice={editDevice}
+                        deleteDevice={deleteDevice}
+                        toggleDeviceStatus={toggleDeviceStatus}
+                    />
+                }/>
                 <Route
                     path="/summary"
                     element={<SummaryPage total={devices.length} active={activeDeviceCount}/>}
