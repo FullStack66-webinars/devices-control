@@ -6,6 +6,7 @@ import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes, Link} from "react-router";
+import NotFoundPage from "./components/NotFoundPage";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -79,6 +80,10 @@ function App() {
         }
         setCanPersist(true);
     }
+    function resetFilters() {
+        setActivityFilter("all")
+        setSearchQuery("")
+    }
 
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
@@ -148,6 +153,9 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+            <p>
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -160,6 +168,10 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button onClick={resetFilters}
+                        disabled={activityFilter === "all" && searchQuery === ""}>
+                    Reset filters
                 </button>
             </div>
 
@@ -196,6 +208,7 @@ function App() {
         <Routes>
             <Route path="/" element={devicePage}/>
             <Route path="/summary" element={summaryPage}/>
+            <Route path="*" element={<NotFoundPage/>}/>
         </Routes>
         </>
     )
