@@ -114,3 +114,15 @@
     background: #8a5100;
     color: #fff;
 }
+
+.device-count {
+        font-size: 14px;
+        color: #64748b;
+        margin: 8px 0;
+}
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}

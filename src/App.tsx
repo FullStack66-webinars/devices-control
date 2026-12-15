@@ -79,6 +79,10 @@ function App() {
         }
         setCanPersist(true);
     }
+    const handleResetFilters=():void=>{
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
 
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
@@ -137,9 +141,9 @@ function App() {
                         onCancel={() => setIsFormOpen(false)}
                     />
                 )
+
             }
-
-
+            <div className="search-row">
             <label>
                 Search by name{" "}
                 <input
@@ -148,6 +152,13 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+           <button onClick={handleResetFilters}
+                   disabled={ searchQuery==="" &&  activityFilter==="all" }>
+                   Reset filters</button>
+            </div>
+            <p className="device-count">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -186,16 +197,25 @@ function App() {
             </p>
         </main>
     );
-
+      const notFoundPage= (
+          <main className="page">
+              <h1>404 — Page Not Found</h1>
+              <p>The page you are looking for does not exist!</p>
+                     <Link to="/">Back to devices</Link>
+              
+          </main>
+      ) ;
     return (
         <>
             <nav className = "actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
+
             </nav>
         <Routes>
             <Route path="/" element={devicePage}/>
             <Route path="/summary" element={summaryPage}/>
+            <Route path="*"   element={notFoundPage}/>
         </Routes>
         </>
     )
