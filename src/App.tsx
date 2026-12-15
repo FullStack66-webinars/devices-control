@@ -7,7 +7,7 @@ import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
-import {Route, Routes} from "react-router";
+import {Route, Routes, useSearchParams} from "react-router";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -20,8 +20,11 @@ function App() {
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
-    const [searchQuery, setSearchQuery] = useState("");
+    const [searchParams, setSearchParams] = useSearchParams();
+    const searchQuery = searchParams.get("search") ?? "";
+    const activity = searchParams.get("activity");
+    const activityFilter: ActivityFilter =
+        activity === "active" || activity === "inactive" ? activity : "all";
     const activeDeviceCount = countActiveDevices(devices);
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -82,9 +85,19 @@ function App() {
         setCanPersist(true);
     }
 
-    function resetFilters() {
-        setSearchQuery("");
-        setActivityFilter("all");
+    function updateFilters(search: string, filter: ActivityFilter, replace = false) {
+        const params = new URLSearchParams(searchParams);
+        if (search === "") {
+            params.delete("search");
+        } else {
+            params.set("search", search);
+        }
+        if (filter === "all") {
+            params.delete("activity");
+        } else {
+            params.set("activity", filter);
+        }
+        setSearchParams(params, {replace});
     }
 
     const query = searchQuery.trim().toLowerCase();
@@ -151,26 +164,26 @@ function App() {
                 <input
                     type="search"
                     value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.currentTarget.value)}
+                    onChange={(event) => updateFilters(event.currentTarget.value, activityFilter, true)}
                 />
             </label>
             <p className="muted" role="status">
                 Showing {visibleDevices.length} of {devices.length} devices
             </p>
             <div className="actions">
-                <button onClick={() => setActivityFilter("all")}
+                <button onClick={() => updateFilters(searchQuery, "all")}
                         disabled={activityFilter === "all"}>
                     All
                 </button>
-                <button onClick={() => setActivityFilter("active")}
+                <button onClick={() => updateFilters(searchQuery, "active")}
                         disabled={activityFilter === "active"}>
                     Active
                 </button>
-                <button onClick={() => setActivityFilter("inactive")}
+                <button onClick={() => updateFilters(searchQuery, "inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
                 </button>
-                <button onClick={resetFilters}
+                <button onClick={() => updateFilters("", "all")}
                         disabled={searchQuery === "" && activityFilter === "all"}>
                     Reset filters
                 </button>
