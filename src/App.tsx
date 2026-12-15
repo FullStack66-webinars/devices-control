@@ -1,11 +1,13 @@
 import {useState, useEffect} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
+import Navbar from "./components/Navbar";
+import NotFoundPage from "./pages/NotFoundPage";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
-import {Route, Routes, Link} from "react-router";
+import {Route, Routes} from "react-router";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -80,6 +82,11 @@ function App() {
         setCanPersist(true);
     }
 
+    function resetFilters() {
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
+
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
 
@@ -104,7 +111,6 @@ function App() {
     const devicePage = (
         <main className="page">
             <header>
-                <p className="kicker">My devices lab</p>
                 <h1>My devices</h1>
 
                 <p className="muted">Control devices</p>
@@ -148,6 +154,9 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+            <p className="muted" role="status">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -160,6 +169,10 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button onClick={resetFilters}
+                        disabled={searchQuery === "" && activityFilter === "all"}>
+                    Reset filters
                 </button>
             </div>
 
@@ -189,18 +202,14 @@ function App() {
 
     return (
         <>
-            <nav className = "actions">
-                <Link to="/">Devices</Link>
-                <Link to="/summary">Summary</Link>
-            </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-        </Routes>
+            <Navbar/>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={<NotFoundPage/>}/>
+            </Routes>
         </>
-    )
-
-        ;
+    );
 }
 
 export default App
