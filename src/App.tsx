@@ -148,6 +148,9 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+            <p>
+                Showing {visibleDevices.length} of {devices.length} devices.
+            </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
