@@ -79,6 +79,10 @@ function App() {
         }
         setCanPersist(true);
     }
+    function resetFilters() {
+        setActivityFilter("all")
+        setSearchQuery("")
+    }
 
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
@@ -149,7 +153,7 @@ function App() {
                 />
             </label>
             <p>
-                Showing {visibleDevices.length} of {devices.length} devices.
+                Showing {visibleDevices.length} of {devices.length} devices
             </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
@@ -163,6 +167,10 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button onClick={resetFilters}
+                        disabled={activityFilter === "all" && searchQuery === ""}>
+                    Reset filters
                 </button>
             </div>
 
