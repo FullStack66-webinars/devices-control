@@ -6,6 +6,7 @@ import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes, Link} from "react-router";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -84,7 +85,7 @@ function App() {
     const visibleDevices = devices.filter(device => {
 
         const matchesName = device.name.toLowerCase().includes(query);
-        if(!matchesName) return false;
+        if (!matchesName) return false;
 
         if (activityFilter === "active") {
             return device.isActive;
@@ -148,6 +149,9 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+            <span className="summary">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </span>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -160,6 +164,15 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button className="danger"
+                        onClick={() => {
+                            setSearchQuery("")
+                            setActivityFilter("all")
+                        }}
+                        disabled={searchQuery === "" && activityFilter === "all"}
+                >
+                    Reset filters
                 </button>
             </div>
 
@@ -189,14 +202,15 @@ function App() {
 
     return (
         <>
-            <nav className = "actions">
+            <nav className="actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
             </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-        </Routes>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={<NotFoundPage/>}/>
+            </Routes>
         </>
     )
 
