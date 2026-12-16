@@ -21,6 +21,7 @@ function App() {
     const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const [searchQuery, setSearchQuery] = useState("");
     const activeDeviceCount = countActiveDevices(devices);
+
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
@@ -30,7 +31,6 @@ function App() {
         if (canPersist) {
             saveDevices(devices);
         }
-
     }, [devices, canPersist]);
 
     function editDevice(id: string, newName: string): string {
@@ -80,11 +80,15 @@ function App() {
         setCanPersist(true);
     }
 
+    function resetFilters() {
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
+
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
-
         const matchesName = device.name.toLowerCase().includes(query);
-        if(!matchesName) return false;
+        if (!matchesName) return false;
 
         if (activityFilter === "active") {
             return device.isActive;
@@ -95,18 +99,17 @@ function App() {
         return true;
     });
 
+    const isDefaultFilters = searchQuery === "" && activityFilter === "all";
 
     const emptyMessage = devices.length === 0
         ? "No devices yet. Add your first device."
         : "No devices match your search and filters.";
-
 
     const devicePage = (
         <main className="page">
             <header>
                 <p className="kicker">My devices lab</p>
                 <h1>My devices</h1>
-
                 <p className="muted">Control devices</p>
             </header>
 
@@ -139,7 +142,6 @@ function App() {
                 )
             }
 
-
             <label>
                 Search by name{" "}
                 <input
@@ -148,6 +150,11 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+
+            <p className="muted">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
+
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -161,6 +168,10 @@ function App() {
                         disabled={activityFilter === "inactive"}>
                     Inactive
                 </button>
+                <button onClick={resetFilters}
+                        disabled={isDefaultFilters}>
+                    Reset filters
+                </button>
             </div>
 
             <DeviceList
@@ -172,6 +183,7 @@ function App() {
             />
         </main>
     );
+
     const summaryPage = (
         <main className="page">
             <h1>Device summary</h1>
@@ -187,20 +199,31 @@ function App() {
         </main>
     );
 
+    const notFoundPage = (
+        <main className="page">
+            <h1>404 — Page Not Found</h1>
+            <p className="muted">
+                The page you are looking for does not exist or the address was entered incorrectly.
+            </p>
+            <div className="actions">
+                <Link to="/">Back to devices</Link>
+            </div>
+        </main>
+    );
+
     return (
         <>
-            <nav className = "actions">
+            <nav className="actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
             </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-        </Routes>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={notFoundPage}/>
+            </Routes>
         </>
-    )
-
-        ;
+    );
 }
 
 export default App
