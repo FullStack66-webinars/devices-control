@@ -6,6 +6,7 @@ import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes, Link} from "react-router";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -21,6 +22,7 @@ function App() {
     const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const [searchQuery, setSearchQuery] = useState("");
     const activeDeviceCount = countActiveDevices(devices);
+
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
@@ -30,7 +32,6 @@ function App() {
         if (canPersist) {
             saveDevices(devices);
         }
-
     }, [devices, canPersist]);
 
     function editDevice(id: string, newName: string): string {
@@ -80,11 +81,15 @@ function App() {
         setCanPersist(true);
     }
 
+    function resetFilters(): void {
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
+
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
-
         const matchesName = device.name.toLowerCase().includes(query);
-        if(!matchesName) return false;
+        if (!matchesName) return false;
 
         if (activityFilter === "active") {
             return device.isActive;
@@ -95,25 +100,24 @@ function App() {
         return true;
     });
 
+    const isFiltersDefault = searchQuery === "" && activityFilter === "all";
 
     const emptyMessage = devices.length === 0
         ? "No devices yet. Add your first device."
         : "No devices match your search and filters.";
-
 
     const devicePage = (
         <main className="page">
             <header>
                 <p className="kicker">My devices lab</p>
                 <h1>My devices</h1>
-
                 <p className="muted">Control devices</p>
             </header>
 
             {
                 !canPersist && (
                     <div className="warning">
-                        <p> Saved devices could not be loaded. Your changes are not being saved right now.</p>
+                        <p>Saved devices could not be loaded. Your changes are not being saved right now.</p>
                         <button onClick={enableSaving}>Continue saving</button>
                     </div>
                 )
@@ -122,8 +126,7 @@ function App() {
             {
                 !isFormOpen && (
                     <div className="actions">
-                        <button
-                            onClick={() => setIsFormOpen(true)}>
+                        <button onClick={() => setIsFormOpen(true)}>
                             Add Device
                         </button>
                     </div>
@@ -139,7 +142,6 @@ function App() {
                 )
             }
 
-
             <label>
                 Search by name{" "}
                 <input
@@ -148,18 +150,35 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+
+            <p className="muted">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
+
             <div className="actions">
-                <button onClick={() => setActivityFilter("all")}
-                        disabled={activityFilter === "all"}>
+                <button
+                    onClick={() => setActivityFilter("all")}
+                    disabled={activityFilter === "all"}
+                >
                     All
                 </button>
-                <button onClick={() => setActivityFilter("active")}
-                        disabled={activityFilter === "active"}>
+                <button
+                    onClick={() => setActivityFilter("active")}
+                    disabled={activityFilter === "active"}
+                >
                     Active
                 </button>
-                <button onClick={() => setActivityFilter("inactive")}
-                        disabled={activityFilter === "inactive"}>
+                <button
+                    onClick={() => setActivityFilter("inactive")}
+                    disabled={activityFilter === "inactive"}
+                >
                     Inactive
+                </button>
+                <button
+                    onClick={resetFilters}
+                    disabled={isFiltersDefault}
+                >
+                    Reset filters
                 </button>
             </div>
 
@@ -172,6 +191,7 @@ function App() {
             />
         </main>
     );
+
     const summaryPage = (
         <main className="page">
             <h1>Device summary</h1>
@@ -189,18 +209,17 @@ function App() {
 
     return (
         <>
-            <nav className = "actions">
+            <nav className="actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
             </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-        </Routes>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={<NotFoundPage/>}/>
+            </Routes>
         </>
-    )
-
-        ;
+    );
 }
 
-export default App
+export default App;
