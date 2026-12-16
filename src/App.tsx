@@ -148,6 +148,9 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+            <p className="muted">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -160,6 +163,15 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button
+                    onClick={() => {
+                        setSearchQuery("");
+                        setActivityFilter("all");
+                    }}
+                    disabled={searchQuery.trim() === "" && activityFilter === "all"}
+                >
+                    Reset filters
                 </button>
             </div>
 
@@ -187,6 +199,15 @@ function App() {
         </main>
     );
 
+    const notFoundPage = (
+        <main className="page">
+            <h1>404 — Page Not Found.</h1>
+            <p>The page you are looking for does not exist.</p>
+            <Link to="/">Back to devices</Link>
+
+        </main>
+    );
+
     return (
         <>
             <nav className = "actions">
@@ -196,6 +217,7 @@ function App() {
         <Routes>
             <Route path="/" element={devicePage}/>
             <Route path="/summary" element={summaryPage}/>
+            <Route path="*" element={notFoundPage} />
         </Routes>
         </>
     )
