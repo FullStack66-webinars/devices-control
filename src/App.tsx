@@ -11,6 +11,16 @@ function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
+function NotFoundPage() {
+    return (
+        <main className="page">
+            <h1>404 — Page Not Found</h1>
+            <p>Sorry, the page you are looking for does not exist.</p>
+            <Link to="/">Back to devices</Link>
+        </main>
+    );
+}
+
 type ActivityFilter = "all" | "active" | "inactive";
 
 function App() {
@@ -148,6 +158,9 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+            <p>
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -160,6 +173,14 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button
+                    onClick={() => {
+                        setSearchQuery("");
+                        setActivityFilter("all");
+                    }}
+                       disabled={searchQuery === "" && activityFilter === "all"}>
+                    Reset filters
                 </button>
             </div>
 
@@ -196,6 +217,7 @@ function App() {
         <Routes>
             <Route path="/" element={devicePage}/>
             <Route path="/summary" element={summaryPage}/>
+            <Route path="*" element={<NotFoundPage />} />
         </Routes>
         </>
     )
