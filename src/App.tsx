@@ -80,6 +80,11 @@ function App() {
         setCanPersist(true);
     }
 
+    function resetFilters() {
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
+
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
 
@@ -148,6 +153,9 @@ function App() {
                     onChange={(event) => setSearchQuery(event.currentTarget.value)}
                 />
             </label>
+            <p className="muted" role="status">
+                Showing {visibleDevices.length} of {devices.length} devices
+            </p>
             <div className="actions">
                 <button onClick={() => setActivityFilter("all")}
                         disabled={activityFilter === "all"}>
@@ -160,6 +168,10 @@ function App() {
                 <button onClick={() => setActivityFilter("inactive")}
                         disabled={activityFilter === "inactive"}>
                     Inactive
+                </button>
+                <button onClick={resetFilters}
+                        disabled={searchQuery === "" && activityFilter === "all"}>
+                    Reset filters
                 </button>
             </div>
 
@@ -187,20 +199,27 @@ function App() {
         </main>
     );
 
+    const notFoundPage = (
+        <main className="page">
+            <h1>404 — Page Not Found</h1>
+            <p>The page you requested does not exist.</p>
+            <Link to="/">Back to devices</Link>
+        </main>
+    );
+
     return (
         <>
             <nav className = "actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
             </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-        </Routes>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={notFoundPage}/>
+            </Routes>
         </>
-    )
-
-        ;
+    );
 }
 
 export default App
