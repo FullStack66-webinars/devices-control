@@ -3,6 +3,7 @@ import './App.css'
 import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
+import PageNotFound from "./components/PageNotFound";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes, Link} from "react-router";
@@ -205,11 +206,10 @@ function App() {
             <Routes>
                 <Route path="/" element={devicePage}/>
                 <Route path="/summary" element={summaryPage}/>
+                <Route path="*" element={<PageNotFound/>}/>
             </Routes>
         </>
-    )
-
-        ;
+    );
 }
 
 export default App
