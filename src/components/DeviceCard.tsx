@@ -1,5 +1,6 @@
 import {useState} from "react";
 import type {Device} from "../types/device";
+import {Link} from "react-router";
 
 type DeviceCardProps = {
     device: Device;
@@ -79,7 +80,9 @@ export default function DeviceCard({
                     )}
                 </>
             ) : (
-                <h2>{device.name}</h2>
+                <h2>
+                    <Link to={`/devices/${device.id}`}>{device.name}</Link>
+                    </h2>
             )}
 
             <p>Platform: {device.platform}</p>
