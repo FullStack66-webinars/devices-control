@@ -12,6 +12,7 @@ function countActiveDevices(devices: Device[]):number {
 
 function App() {
     const [loaded] = useState(loadDevices);
+    const [canPersist, setCanPersist] = useState<boolean>(loaded.canPersist);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const activeDeviceCount = countActiveDevices(devices);
@@ -21,11 +22,17 @@ function App() {
     },[activeDeviceCount]);
 
     useEffect(() =>{
-        if(loaded.canPersist){
+        if(canPersist){
             saveDevices(devices);
         }
 
-    },[devices, loaded.canPersist]);
+    },[devices, canPersist]);
+
+    function handleResumeSaving() {
+        if (window.confirm("The previously saved data will be replaced with the current device list. Are you sure you want to continue?")) {
+            setCanPersist(true);
+        }
+    }
 
     function editDevice(id:string, newName:string):string {
         const error = validateDeviceName(newName, devices, id);
@@ -72,6 +79,18 @@ function App() {
             <header>
                 <p className="kicker">My devices lab</p>
                 <h1>My devices</h1>
+
+
+                {!canPersist && (
+                    <div className="actions">
+                        <p>Failed to load saved devices.</p>
+                        <p>Your changes are currently not being saved. </p>
+                        <button
+                            onClick={handleResumeSaving}>
+                            Resume saving
+                        </button>
+                    </div>)}
+
 
                 <p className="muted">Control devices</p>
             </header>
