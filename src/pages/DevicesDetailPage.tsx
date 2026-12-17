@@ -1,13 +1,13 @@
 import {Link, useParams} from "react-router";
 import type {Device} from "../types/device";
 import type {JSX} from "react";
+import {getDeviceStatusMessage} from "../utils/deviceStatus";
+
 interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
 }
-const getDeviceStatusMessage = (isActive: boolean): string => {
-    return isActive ? "Active" : "Inactive";
-};
+
 export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
 
