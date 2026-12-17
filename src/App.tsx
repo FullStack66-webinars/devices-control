@@ -72,7 +72,7 @@ function App() {
         return errors;
     }
 
-    function enableSaving() {
+    function enableSaving(): void {
         const confirmed = window.confirm("The old saved data will be replaced with the current list. Continue?");
         if (!confirmed) {
             return;
@@ -80,11 +80,16 @@ function App() {
         setCanPersist(true);
     }
 
+    function handleResetFilters(): void {
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
+
     const query = searchQuery.trim().toLowerCase();
     const visibleDevices = devices.filter(device => {
 
         const matchesName = device.name.toLowerCase().includes(query);
-        if(!matchesName) return false;
+        if (!matchesName) return false;
 
         if (activityFilter === "active") {
             return device.isActive;
@@ -162,6 +167,9 @@ function App() {
                         disabled={activityFilter === "inactive"}>
                     Inactive
                 </button>
+                <button onClick={handleResetFilters}
+                        disabled={activityFilter === "all" && query === ""}>Reset filters
+                </button>
             </div>
 
             <DeviceList
@@ -190,14 +198,14 @@ function App() {
 
     return (
         <>
-            <nav className = "actions">
+            <nav className="actions">
                 <Link to="/">Devices</Link>
                 <Link to="/summary">Summary</Link>
             </nav>
-        <Routes>
-            <Route path="/" element={devicePage}/>
-            <Route path="/summary" element={summaryPage}/>
-        </Routes>
+            <Routes>
+                <Route path="/" element={devicePage}/>
+                <Route path="/summary" element={summaryPage}/>
+            </Routes>
         </>
     )
 
