@@ -1,5 +1,5 @@
 import {STORAGE_KEY} from "../constants/storage";
-import {Device} from "../types/device";
+import type {Device} from "../types/device";
 import {initialDevices} from "../data/devices";
 import {isDevice} from "./deviceValidation";
 

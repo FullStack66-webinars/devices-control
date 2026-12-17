@@ -5,10 +5,12 @@ import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData, ActivityFilter} from "./types/device";
-import {Route, Routes, Link} from "react-router";
+import {Route, Routes} from "react-router";
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
 import {countActiveDevices, getVisibleDevices} from "./utils/deviceFilters";
+import Navbar from "./components/Navbar";
+import SummaryPage from "./pages/SummaryPage";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -20,7 +22,6 @@ function App() {
     const activeDeviceCount = countActiveDevices(devices);
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
-        console.log(document.title);
     }, [activeDeviceCount]);
 
     useEffect(() => {
@@ -165,30 +166,18 @@ function App() {
             />
         </main>
     );
-    const summaryPage = (
-        <main className="page">
-            <h1>Device summary</h1>
-            <p className="summary">
-                Number of devices: {devices.length}
-            </p>
-            <p className="summary">
-                Active devices: {activeDeviceCount}
-            </p>
-            <p className="summary">
-                Inactive devices: {devices.length - activeDeviceCount}
-            </p>
-        </main>
-    );
 
     return (
         <>
-            <nav className="actions">
-                <Link to="/">Devices</Link>
-                <Link to="/summary">Summary</Link>
-            </nav>
+            <Navbar />
             <Routes>
                 <Route path="/" element={devicePage}/>
-                <Route path="/summary" element={summaryPage}/>
+                <Route
+                    path="/summary"
+                    element={<SummaryPage
+                    totalCount={devices.length}
+                    activeDeviceCount={activeDeviceCount}/>}
+                />
                 <Route
                 path='/devices/:id'
                 element={<DevicesDetailPage
