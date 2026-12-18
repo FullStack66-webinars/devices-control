@@ -1,6 +1,11 @@
-import {PLATFORMS} from "../constants/platforms.js";
+import {PLATFORMS} from "../constants/platforms";
+import type {Device, DeviceErrors, DeviceFormData} from "../types/device";
 
-export function validateDeviceName(name, devices, excludedId = null) {
+export function validateDeviceName(
+    name: string,
+    devices: Device[],
+    excludedId: string | null = null
+): string {
     const trimmedName = typeof name === "string" ? name.trim() : "";
     const nameLength = [...trimmedName].length;
 
@@ -17,9 +22,9 @@ export function validateDeviceName(name, devices, excludedId = null) {
     return hasDuplicate ? "A device with this name already exists." : "";
 }
 
-export function validateDevice(formData, devices) {
+export function validateDevice(formData: DeviceFormData, devices: Device[]): DeviceErrors {
     const {name, platform, isActive} = formData ?? {};
-    const errors = {};
+    const errors: DeviceErrors = {};
     const nameError = validateDeviceName(name, devices);
 
     if (nameError) {
@@ -35,4 +40,17 @@ export function validateDevice(formData, devices) {
     }
 
     return errors;
+}
+
+export function isDevice(value: unknown): value is Device{
+    if (typeof value !== 'object' || value === null ) {
+        return false;
+    }
+    const item = value as Record<string, unknown>;
+    return (
+        typeof item.id === "string" &&
+        typeof item.name === "string" &&
+        PLATFORMS.some(platform => platform === item.platform) &&
+        typeof item.isActive === "boolean"
+    )
 }
