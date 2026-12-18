@@ -128,3 +128,12 @@
     color: #fff;
     text-decoration: none;
 }
+
+.detail-value {
+    color: #1f2933;
+}
+
+.status-inactive {
+    color: #922c2c;
+}
+

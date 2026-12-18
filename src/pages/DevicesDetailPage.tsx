@@ -1,6 +1,7 @@
 import {Link, useParams} from "react-router";
 import {Device} from "../types/device";
 import {JSX} from "react";
+
 interface DevicesDetailPageProps {
     devices: Device[];
 }
@@ -21,9 +22,10 @@ export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JS
     return (
         <main className="page">
             <h1>{device.name}</h1>
-            <p>Device ID: {id}</p>
-            <p>Platform: {device.platform}</p>
-            <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
+            <p>Device ID: <span className="detail-value">{id}</span></p>
+            <p>Platform: <span className="detail-value">{device.platform}</span></p>
+            <p>Status: <span className={device.isActive ? "detail-value" : "status-inactive"}>
+                {device.isActive ? "Active" : "Inactive"}</span></p>
             <Link className="link" to="/">Back to devices</Link>
         </main>
     )
