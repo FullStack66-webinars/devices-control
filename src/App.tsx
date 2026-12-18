@@ -169,7 +169,7 @@ function App() {
                         setSearchQuery("");
                         setActivityFilter("all");
                     }}
-                    disabled={searchQuery.trim() === "" && activityFilter === "all"}
+                    disabled={searchQuery === "" && activityFilter === "all"}
                 >
                     Reset filters
                 </button>
