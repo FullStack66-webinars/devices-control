@@ -1,4 +1,4 @@
-import {useParams} from "react-router";
+import {Link, useParams} from "react-router";
 import {Device} from "../types/device";
 import {JSX} from "react";
 interface DevicesDetailPageProps {
@@ -13,6 +13,8 @@ export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JS
         return (
             <main className='page'>
                 <h1>Device not found</h1>
+                <p>No device with ID: {id}</p>
+                <Link className="link" to="/">Back to devices</Link>
             </main>
         )
     }
