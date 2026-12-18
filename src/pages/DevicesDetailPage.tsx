@@ -1,15 +1,24 @@
 import {Link, useParams} from "react-router";
 import type {Device} from "../types/device";
 import type {JSX} from "react";
+import {useState} from "react";
 import {getDeviceStatusMessage} from "../utils/deviceStatus";
 
 interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
+    onEditDevice: (id: string, newName: string) => string
 }
 
-export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
+export default function DevicesDetailPage({
+                                              devices,
+                                              toggleDeviceStatus,
+                                              onEditDevice
+                                          }: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
+    const [isEditing, setIsEditing] = useState(false);
+    const [draftName, setDraftName] = useState("");
+    const [nameError, setNameError] = useState("");
 
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
@@ -21,20 +30,83 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
             </main>
         )
     }
+    const currentDevice = device
+
+    function handleSave() {
+        const error = onEditDevice(currentDevice.id, draftName);
+        setNameError(error);
+
+        if (!error) {
+            setIsEditing(false);
+        }
+    }
+
+    function handleCancel() {
+        setNameError("");
+        setIsEditing(false);
+    }
+
+    function handleEdit() {
+        setDraftName(currentDevice.name);
+        setIsEditing(true);
+        setNameError("");
+    }
 
 
     return (
         <main className="page">
-            <h1>{device.name}</h1>
+            {isEditing ? (
+                <>
+                    <input
+                        className="name-input"
+                        type="text"
+                        aria-label="Device name"
+                        aria-invalid={Boolean(nameError)}
+                        aria-describedby={
+                            nameError
+                                ? `edit-name-error-${device.id}`
+                                : undefined
+                        }
+                        value={draftName}
+                        autoFocus
+                        onBlur={handleSave}
+                        onKeyDown={(event) => {
+                            if (event.key === "Enter") handleSave();
+                            if (event.key === "Escape") handleCancel();
+                        }}
+                        onChange={(event) => {
+                            setDraftName(event.target.value);
+                            setNameError("");
+                        }}
+                    />
+
+                    {nameError && (
+                        <span
+                            className="field-error"
+                            id={`edit-name-error-${device.id}`}
+                            role="alert"
+                        >
+                            {nameError}
+                        </span>
+                    )}
+                </>
+            ):(
+            <h1>{device.name}</h1>)}
             <p>Device ID: {device.id}</p>
             <p>Platform: {device.platform}</p>
             <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
             <div className="actions">
                 <button
-                    // disabled={isEditing}
+                    disabled={isEditing}
                     onClick={() => toggleDeviceStatus(device.id)}
                 >
                     {device.isActive ? "Deactivate" : "Activate"}
+                </button>
+                <button
+                    disabled={isEditing}
+                    onClick={handleEdit}
+                >
+                    Edit
                 </button>
                 <Link className="link" to="/">Back to devices</Link>
             </div>
