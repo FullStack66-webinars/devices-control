@@ -6,9 +6,10 @@ import {BackToDevicesLink} from "../components/BackToDevicesLink";
 
 interface DevicesDetailPageProps {
     devices: Device[];
+    toggleDeviceStatus: (id: string) => void;
 }
 
-export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JSX.Element {
+export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
 
     const device = devices.find((device) => device.id === id);
@@ -17,7 +18,7 @@ export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JS
             <main className='page'>
                 <h1>Device not found</h1>
                 <p>The device with <b>ID: {id}</b> does not exist</p>
-                <BackToDevicesLink />
+                <BackToDevicesLink/>
             </main>
         )
     }
@@ -27,7 +28,13 @@ export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JS
             <p>Device ID: {id}</p>
             <p>Platform: {device.platform}</p>
             <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
-            <BackToDevicesLink />
+            <div className="actions">
+                <button
+                    onClick={() => toggleDeviceStatus(device.id)}>
+                    {device.isActive ? "Deactivate" : "Activate"}
+                </button>
+            </div>
+            <BackToDevicesLink/>
         </main>
     )
 }
