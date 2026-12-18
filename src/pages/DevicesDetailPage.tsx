@@ -21,9 +21,10 @@ export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JS
     return (
         <main className="page">
             <h1>{device.name}</h1>
-
-            <>Device ID: {id}</>
-            <p>Devices received: {devices.length}</p>
+            <p>Device ID: {id}</p>
+            <p>Platform: {device.platform}</p>
+            <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
+            <Link className="link" to="/">Back to devices</Link>
         </main>
     )
 }
