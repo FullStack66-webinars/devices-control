@@ -1,4 +1,4 @@
-import {Link, useParams} from "react-router";
+import {Link, useParams, useNavigate} from "react-router";
 import type {Device} from "../types/device";
 import type {JSX} from "react";
 import {useState} from "react";
@@ -8,17 +8,20 @@ interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
     onEditDevice: (id: string, newName: string) => string
+    onDeleteDevice: (id: string) => void
 }
 
 export default function DevicesDetailPage({
                                               devices,
                                               toggleDeviceStatus,
-                                              onEditDevice
+                                              onEditDevice,
+    onDeleteDevice,
                                           }: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState("");
     const [nameError, setNameError] = useState("");
+    const navigate = useNavigate();
 
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
@@ -31,6 +34,10 @@ export default function DevicesDetailPage({
         )
     }
     const currentDevice = device
+    function handleDelete() {
+        onDeleteDevice(currentDevice.id);
+        navigate("/", {replace: true});
+    }
 
     function handleSave() {
         const error = onEditDevice(currentDevice.id, draftName);
@@ -107,6 +114,13 @@ export default function DevicesDetailPage({
                     onClick={handleEdit}
                 >
                     Edit
+                </button>
+                <button
+                    className="danger"
+                    disabled={isEditing}
+                    onClick={handleDelete}
+                >
+                    Delete
                 </button>
                 <Link className="link" to="/">Back to devices</Link>
             </div>
