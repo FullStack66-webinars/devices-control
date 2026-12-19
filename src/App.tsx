@@ -13,10 +13,7 @@ import type {ActivityFilter} from "./types/filters";
 import {DeviceFilters} from "./components/DeviceFilters";
 import {getVisibleDevices} from "./utils/visibleDevices";
 import {Navbar} from "./components/Navbar";
-
-function countActiveDevices(devices: Device[]): number {
-    return devices.filter(device => device.isActive).length;
-}
+import {countActiveDevices} from "./utils/deviceStats";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -31,7 +28,6 @@ function App() {
 
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
-        console.log(document.title);
     }, [activeDeviceCount]);
 
     useEffect(() => {
