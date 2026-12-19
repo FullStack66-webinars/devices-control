@@ -11,6 +11,7 @@ import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
 import Navbar from "./components/Navbar";
 import SummaryPage from "./pages/SummaryPage";
+import DeviceFilters from "./components/DeviceFilters";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -84,6 +85,11 @@ function App() {
         setCanPersist(true);
     }
 
+    function resetFilters(): void {
+        setSearchQuery("");
+        setActivityFilter("all");
+    }
+
     const visibleDevices = getVisibleDevices(devices, searchQuery, activityFilter);
 
 
@@ -131,40 +137,17 @@ function App() {
             }
 
 
-            <label>
-                Search by name{" "}
-                <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.currentTarget.value)}
-                />
-            </label>
+            <DeviceFilters
+                searchQuery={searchQuery}
+                activityFilter={activityFilter}
+                setSearchQuery={setSearchQuery}
+                setActivityFilter={setActivityFilter}
+                onReset={resetFilters}
+            />
+
             <span className="summary">
                 Showing {visibleDevices.length} of {devices.length} devices
             </span>
-            <div className="actions">
-                <button onClick={() => setActivityFilter("all")}
-                        disabled={activityFilter === "all"}>
-                    All
-                </button>
-                <button onClick={() => setActivityFilter("active")}
-                        disabled={activityFilter === "active"}>
-                    Active
-                </button>
-                <button onClick={() => setActivityFilter("inactive")}
-                        disabled={activityFilter === "inactive"}>
-                    Inactive
-                </button>
-                <button className="danger"
-                        onClick={() => {
-                            setSearchQuery("")
-                            setActivityFilter("all")
-                        }}
-                        disabled={searchQuery === "" && activityFilter === "all"}
-                >
-                    Reset filters
-                </button>
-            </div>
 
             <DeviceList
                 devices={visibleDevices}
