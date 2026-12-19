@@ -18,3 +18,5 @@ export type DeviceErrors = {
     platform?: string;
     isActive?: string;
 };
+
+export type ActivityFilter = "all" | "active" | "inactive";
