@@ -1,4 +1,5 @@
 import type {ActivityFilter} from "../types/filters";
+import {ACTIVITY_FILTERS} from "../constants/filters";
 
 interface DeviceFiltersProps {
     searchQuery: string;
@@ -37,18 +38,13 @@ export function DeviceFilters({
                 Showing {visibleDeviceCount} of {totalDeviceCount} devices
             </span>
             <div className="actions">
-                <button onClick={() => onActivityFilterChange("all")}
-                        disabled={activityFilter === "all"}>
-                    All
-                </button>
-                <button onClick={() => onActivityFilterChange("active")}
-                        disabled={activityFilter === "active"}>
-                    Active
-                </button>
-                <button onClick={() => onActivityFilterChange("inactive")}
-                        disabled={activityFilter === "inactive"}>
-                    Inactive
-                </button>
+                {ACTIVITY_FILTERS.map((filter) =>
+                    (<button onClick={() => onActivityFilterChange(filter.value)}
+                             key={filter.value}
+                             disabled={activityFilter === filter.value}>
+                        {filter.buttonLabel}
+                    </button>))}
+
                 <button className="danger"
                         onClick={handleReset}
                         disabled={searchQuery === "" && activityFilter === "all"}
