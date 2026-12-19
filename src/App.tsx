@@ -4,7 +4,8 @@ import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
-import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
+import {getVisibleDevices} from "./utils/deviceFilters";
+import type {Device, DeviceErrors, DeviceFormData, ActivityFilter} from "./types/device";
 import {Route, Routes} from "react-router";
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
@@ -15,7 +16,6 @@ function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
-type ActivityFilter = "all" | "active" | "inactive";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -84,20 +84,7 @@ function App() {
         setCanPersist(true);
     }
 
-    const query = searchQuery.trim().toLowerCase();
-    const visibleDevices = devices.filter(device => {
-
-        const matchesName = device.name.toLowerCase().includes(query);
-        if (!matchesName) return false;
-
-        if (activityFilter === "active") {
-            return device.isActive;
-        }
-        if (activityFilter === "inactive") {
-            return !device.isActive;
-        }
-        return true;
-    });
+    const visibleDevices = getVisibleDevices(devices, searchQuery, activityFilter);
 
 
     const emptyMessage = devices.length === 0
@@ -194,7 +181,8 @@ function App() {
             <Navbar/>
             <Routes>
                 <Route path="/" element={devicePage}/>
-                <Route path="/summary" element={<SummaryPage totalCount={devices.length} activeCount={activeDeviceCount}/>}/>
+                <Route path="/summary"
+                       element={<SummaryPage totalCount={devices.length} activeCount={activeDeviceCount}/>}/>
                 <Route
                     path='/devices/:id'
                     element={<DevicesDetailPage devices={devices} toggleDeviceStatus={toggleDeviceStatus}/>}
