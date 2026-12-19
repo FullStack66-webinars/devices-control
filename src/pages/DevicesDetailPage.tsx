@@ -1,6 +1,7 @@
-import {useParams} from "react-router";
-import {Device} from "../types/device";
-import {JSX} from "react";
+import {Link, useParams} from "react-router";
+import type {Device} from "../types/device";
+import type {JSX} from "react";
+
 interface DevicesDetailPageProps {
     devices: Device[];
 }
@@ -11,17 +12,21 @@ export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JS
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
         return (
-            <main className='page'>
+            <main className="page">
                 <h1>Device not found</h1>
+                <p>Device ID: {id}</p>
+                <Link className="link" to="/">Back to devices</Link>
             </main>
-        )
+        );
     }
     return (
         <main className="page">
             <h1>{device.name}</h1>
 
-            <>Device ID: {id}</>
-            <p>Devices received: {devices.length}</p>
+            <p>Device ID: {device.id}</p>
+            <p>Platform: {device.platform}</p>
+            <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
+            <Link className="link" to="/">Back to devices</Link>
         </main>
-    )
+    );
 }
