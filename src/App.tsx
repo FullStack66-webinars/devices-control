@@ -11,6 +11,7 @@ import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import type {ActivityFilter} from "./types/filters";
 import {DeviceFilters} from "./components/DeviceFilters";
+import {getVisibleDevices} from "./utils/visibleDevices";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -24,7 +25,8 @@ function App() {
     const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const [searchQuery, setSearchQuery] = useState("");
     const activeDeviceCount = countActiveDevices(devices);
-    const totalDeviceCount = devices.length
+    const totalDeviceCount = devices.length;
+    const visibleDevices = getVisibleDevices(devices, searchQuery, activityFilter);
 
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -84,22 +86,6 @@ function App() {
         }
         setCanPersist(true);
     }
-
-    const query = searchQuery.trim().toLowerCase();
-    const visibleDevices = devices.filter(device => {
-
-        const matchesName = device.name.toLowerCase().includes(query);
-        if (!matchesName) return false;
-
-        if (activityFilter === "active") {
-            return device.isActive;
-        }
-        if (activityFilter === "inactive") {
-            return !device.isActive;
-        }
-        return true;
-    });
-
 
     const emptyMessage = totalDeviceCount === 0
         ? "No devices yet. Add your first device."
