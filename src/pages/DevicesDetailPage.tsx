@@ -3,9 +3,10 @@ import {Device} from "../types/device";
 import {JSX} from "react";
 interface DevicesDetailPageProps {
     devices: Device[];
+    toggleDeviceStatus: (id: string) => void;
 }
 
-export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JSX.Element {
+export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
 
     const device = devices.find((device) => device.id === id);
@@ -26,7 +27,12 @@ export default function DevicesDetailPage({devices}: DevicesDetailPageProps): JS
             <p>Platform: {device.platform}</p>
             <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
 
-            <Link className="link" to="/">Back to devices</Link>
+            <div className="actions">
+                <button onClick={() => toggleDeviceStatus(device.id)}>
+                    {device.isActive ? "Deactivate" : "Activate"}
+                </button>
+                <Link className="link" to="/">Back to devices</Link>
+            </div>
         </main>
     )
 }
