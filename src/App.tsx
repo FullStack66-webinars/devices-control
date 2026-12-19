@@ -1,19 +1,19 @@
-import {useState, useEffect} from 'react'
+import {useEffect, useState} from 'react'
 import './App.css'
 import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
-import {Route, Routes, Link} from "react-router";
+import {Route, Routes} from "react-router";
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
-
-function countActiveDevices(devices: Device[]): number {
-    return devices.filter(device => device.isActive).length;
-}
-
-type ActivityFilter = "all" | "active" | "inactive";
+import SummaryPage from "./pages/SummaryPage";
+import type {ActivityFilter} from "./types/filters";
+import {DeviceFilters} from "./components/DeviceFilters";
+import {getVisibleDevices} from "./utils/visibleDevices";
+import {Navbar} from "./components/Navbar";
+import {countActiveDevices} from "./utils/deviceStats";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -23,9 +23,11 @@ function App() {
     const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const [searchQuery, setSearchQuery] = useState("");
     const activeDeviceCount = countActiveDevices(devices);
+    const totalDeviceCount = devices.length;
+    const visibleDevices = getVisibleDevices(devices, searchQuery, activityFilter);
+
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
-        console.log(document.title);
     }, [activeDeviceCount]);
 
     useEffect(() => {
@@ -82,23 +84,7 @@ function App() {
         setCanPersist(true);
     }
 
-    const query = searchQuery.trim().toLowerCase();
-    const visibleDevices = devices.filter(device => {
-
-        const matchesName = device.name.toLowerCase().includes(query);
-        if (!matchesName) return false;
-
-        if (activityFilter === "active") {
-            return device.isActive;
-        }
-        if (activityFilter === "inactive") {
-            return !device.isActive;
-        }
-        return true;
-    });
-
-
-    const emptyMessage = devices.length === 0
+    const emptyMessage = totalDeviceCount === 0
         ? "No devices yet. Add your first device."
         : "No devices match your search and filters.";
 
@@ -141,41 +127,12 @@ function App() {
                 )
             }
 
-
-            <label>
-                Search by name{" "}
-                <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.currentTarget.value)}
-                />
-            </label>
-            <span className="summary">
-                Showing {visibleDevices.length} of {devices.length} devices
-            </span>
-            <div className="actions">
-                <button onClick={() => setActivityFilter("all")}
-                        disabled={activityFilter === "all"}>
-                    All
-                </button>
-                <button onClick={() => setActivityFilter("active")}
-                        disabled={activityFilter === "active"}>
-                    Active
-                </button>
-                <button onClick={() => setActivityFilter("inactive")}
-                        disabled={activityFilter === "inactive"}>
-                    Inactive
-                </button>
-                <button className="danger"
-                        onClick={() => {
-                            setSearchQuery("")
-                            setActivityFilter("all")
-                        }}
-                        disabled={searchQuery === "" && activityFilter === "all"}
-                >
-                    Reset filters
-                </button>
-            </div>
+            <DeviceFilters searchQuery={searchQuery}
+                           onSearchQueryChange={setSearchQuery}
+                           totalDeviceCount={totalDeviceCount}
+                           visibleDeviceCount={visibleDevices.length}
+                           onActivityFilterChange={setActivityFilter}
+                           activityFilter={activityFilter}/>
 
             <DeviceList
                 devices={visibleDevices}
@@ -186,33 +143,16 @@ function App() {
             />
         </main>
     );
-    const summaryPage = (
-        <main className="page">
-            <h1>Device summary</h1>
-            <p className="summary">
-                Number of devices: {devices.length}
-            </p>
-            <p className="summary">
-                Active devices: {activeDeviceCount}
-            </p>
-            <p className="summary">
-                Inactive devices: {devices.length - activeDeviceCount}
-            </p>
-        </main>
-    );
 
     return (
         <>
-            <nav className="actions">
-                <Link to="/">Devices</Link>
-                <Link to="/summary">Summary</Link>
-            </nav>
+            <Navbar />
             <Routes>
                 <Route path="/" element={devicePage}/>
-                <Route path="/summary" element={summaryPage}/>
+                <Route path="/summary" element={<SummaryPage totalDeviceCount={totalDeviceCount} activeDeviceCount={activeDeviceCount}/>}/>
                 <Route
                 path='/devices/:id'
-                element={<DevicesDetailPage devices={devices}/>}
+                element={<DevicesDetailPage devices={devices} toggleDeviceStatus={toggleDeviceStatus} editDevice={editDevice} deleteDevice={deleteDevice}/>}
                 />
                 <Route path="*" element={<NotFoundPage/>}/>
             </Routes>

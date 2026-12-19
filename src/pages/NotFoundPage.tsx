@@ -1,4 +1,4 @@
-import {Link} from "react-router";
+import {BackToDevicesLink} from "../components/BackToDevicesLink";
 
 function NotFoundPage() {
 
@@ -6,8 +6,7 @@ function NotFoundPage() {
         <main className="page not-found">
             <h1>404: Page not found</h1>
             <p> We checked every device. This page isn't one of them.</p>
-
-            <Link className="link" to="/">Back to devices</Link>
+            <BackToDevicesLink />
         </main>
     )
 }

@@ -1,16 +1,13 @@
 import {useState} from "react";
 import type {Device} from "../types/device";
 import {Link} from "react-router";
+import {getDeviceStatusMessage} from "../utils/deviceFormatters";
 
 type DeviceCardProps = {
     device: Device;
     deleteDevice: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
     toggleDeviceStatus: (id: string) => void;
-};
-
-const getDeviceStatusMessage = (isActive: boolean): string => {
-    return isActive ? "Active" : "Inactive";
 };
 
 export default function DeviceCard({
