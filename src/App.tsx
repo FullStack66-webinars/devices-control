@@ -11,6 +11,7 @@ import DevicesDetailPage from "./pages/DevicesDetailPage";
 import Navbar from "./components/Navbar";
 import SummaryPage from "./pages/SummaryPage";
 import DeviceFilters from "./components/DeviceFilters";
+import {filterDevices} from "./utils/deviceFilters";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -87,20 +88,7 @@ function App() {
         setActivityFilter("all");
     }
 
-    const query = searchQuery.trim().toLowerCase();
-    const visibleDevices = devices.filter(device => {
-
-        const matchesName = device.name.toLowerCase().includes(query);
-        if (!matchesName) return false;
-
-        if (activityFilter === "active") {
-            return device.isActive;
-        }
-        if (activityFilter === "inactive") {
-            return !device.isActive;
-        }
-        return true;
-    });
+    const visibleDevices = filterDevices(devices, searchQuery, activityFilter);
 
 
     const emptyMessage = devices.length === 0
