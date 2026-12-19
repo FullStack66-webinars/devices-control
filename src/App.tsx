@@ -8,6 +8,7 @@ import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes, Link} from "react-router";
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
+import SummaryPage from "./pages/SummaryPage";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -23,6 +24,8 @@ function App() {
     const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const [searchQuery, setSearchQuery] = useState("");
     const activeDeviceCount = countActiveDevices(devices);
+    const totalDeviceCount = devices.length
+
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
@@ -186,20 +189,6 @@ function App() {
             />
         </main>
     );
-    const summaryPage = (
-        <main className="page">
-            <h1>Device summary</h1>
-            <p className="summary">
-                Number of devices: {devices.length}
-            </p>
-            <p className="summary">
-                Active devices: {activeDeviceCount}
-            </p>
-            <p className="summary">
-                Inactive devices: {devices.length - activeDeviceCount}
-            </p>
-        </main>
-    );
 
     return (
         <>
@@ -209,7 +198,7 @@ function App() {
             </nav>
             <Routes>
                 <Route path="/" element={devicePage}/>
-                <Route path="/summary" element={summaryPage}/>
+                <Route path="/summary" element={<SummaryPage totalDeviceCount={totalDeviceCount} activeDeviceCount={activeDeviceCount}/>}/>
                 <Route
                 path='/devices/:id'
                 element={<DevicesDetailPage devices={devices} toggleDeviceStatus={toggleDeviceStatus}/>}

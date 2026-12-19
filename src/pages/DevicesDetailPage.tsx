@@ -33,8 +33,8 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
                     onClick={() => toggleDeviceStatus(device.id)}>
                     {device.isActive ? "Deactivate" : "Activate"}
                 </button>
+                <BackToDevicesLink/>
             </div>
-            <BackToDevicesLink/>
         </main>
     )
 }
