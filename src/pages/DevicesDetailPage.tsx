@@ -1,4 +1,4 @@
-import {useParams, Link} from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import type {Device} from "../types/device";
 import {useState, type JSX} from "react";
 
@@ -9,8 +9,11 @@ interface DevicesDetailPageProps {
     deleteDevice: (id: string) => void;
 }
 
-export default function DevicesDetailPage({devices, toggleDeviceStatus, editDevice}: DevicesDetailPageProps): JSX.Element {
+export default function DevicesDetailPage({
+    devices, toggleDeviceStatus, editDevice, deleteDevice
+}: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
+    const navigate = useNavigate();
 
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
@@ -22,16 +25,22 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus, editDevi
             </main>
         )
     }
+    const handleDelete = () => {
+        deleteDevice(device.id);
+        navigate("/", {replace: true});
+    };
+
     return (
         <main className="page">
             <h1>{device.name}</h1>
             <DeviceNameEditor key={device.id} device={device} editDevice={editDevice}/>
-            <>Device ID: {id}</>
+            <p>Device ID: {id}</p>
             <p>Platform: {device.platform}</p>
             <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
             <button onClick={() => toggleDeviceStatus(device.id)}>
                 {device.isActive ? "Deactivate" : "Activate"}
             </button>
+            <button onClick={handleDelete}>Delete</button>
             <Link className="link" to="/">Back to devices</Link>
         </main>
     )
