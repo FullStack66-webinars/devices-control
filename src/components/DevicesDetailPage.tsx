@@ -2,7 +2,7 @@ import {Link, useNavigate, useParams} from "react-router";
 import {Device} from "../types/device";
 import {JSX} from "react";
 import DeviceCard from "./DeviceCard";
-import NotFoundDevice from "./NotFoundDevice";
+import DeviceNotFoundPage from "./DeviceNotFoundPage";
 
 interface DevicesDetailPageProps {
     devices: Device[];
@@ -27,7 +27,7 @@ export default function DevicesDetailPage({devices,
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
         return (
-            <NotFoundDevice id={id}/>
+            <DeviceNotFoundPage id={id}/>
         )
     }
     return (

@@ -5,7 +5,7 @@ type NotFoundDeviceProps = {
     id: string | undefined;
 }
 
-function NotFoundDevice({ id }: NotFoundDeviceProps): JSX.Element {
+function DeviceNotFoundPage({ id }: NotFoundDeviceProps): JSX.Element {
 
     return (
         <main className="page not-found">
@@ -16,4 +16,4 @@ function NotFoundDevice({ id }: NotFoundDeviceProps): JSX.Element {
     )
 }
 
-export default NotFoundDevice;
+export default DeviceNotFoundPage;
