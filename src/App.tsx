@@ -210,6 +210,7 @@ function App() {
                             devices={devices}
                             toggleDeviceStatus={toggleDeviceStatus}
                             editDevice={editDevice}
+                            deleteDevice={deleteDevice}
                         />
                     }
                 />

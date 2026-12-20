@@ -6,6 +6,7 @@ interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
+    deleteDevice: (id: string) => void;
 }
 
 export default function DevicesDetailPage({devices, toggleDeviceStatus, editDevice}: DevicesDetailPageProps): JSX.Element {
