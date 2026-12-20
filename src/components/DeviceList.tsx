@@ -30,6 +30,7 @@ export default function DeviceList({
                     deleteDevice={deleteDevice}
                     editDevice={editDevice}
                     toggleDeviceStatus={toggleDeviceStatus}
+                    isDetailCard={false}
                 />
             ))}
         </div>

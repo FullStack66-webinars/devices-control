@@ -7,7 +7,7 @@ function NotFoundPage() {
             <h1>404: Page not found</h1>
             <p> We checked every device. This page isn't one of them.</p>
 
-            <Link className="link" to="/">Back to devices</Link>
+            <Link className="btn back-to-devices" to="/">Back to devices</Link>
         </main>
     )
 }

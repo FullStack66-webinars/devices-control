@@ -6,8 +6,8 @@ import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes, Link} from "react-router";
-import NotFoundPage from "./pages/NotFoundPage";
-import DevicesDetailPage from "./pages/DevicesDetailPage";
+import NotFoundPage from "./components/NotFoundPage";
+import DevicesDetailPage from "./components/DevicesDetailPage";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
@@ -212,7 +212,10 @@ function App() {
                 <Route path="/summary" element={summaryPage}/>
                 <Route
                 path='/devices/:id'
-                element={<DevicesDetailPage devices={devices}/>}
+                element={<DevicesDetailPage devices={devices}
+                                            deleteDevice={deleteDevice}
+                                            editDevice={editDevice}
+                                            toggleDeviceStatus={toggleDeviceStatus}/>}
                 />
                 <Route path="*" element={<NotFoundPage/>}/>
             </Routes>
