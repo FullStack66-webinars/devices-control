@@ -25,7 +25,7 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
             <>Device ID: {id}</>
             <p>Platform: {device.platform}</p>
             <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
-            <button>
+            <button onClick={() => toggleDeviceStatus(device.id)}>
                 {device.isActive ? "Deactivate" : "Activate"}
             </button>
             <Link className="link" to="/">Back to devices</Link>
