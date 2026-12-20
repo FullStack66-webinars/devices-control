@@ -3,6 +3,7 @@ import DeviceForm from "./DeviceForm";
 import DeviceList from "./DeviceList";
 import {ActivityFilter} from "../types/device";
 import {validateDevice} from "../utils/deviceValidation";
+import DeviceFilters from "./DeviceFilters";
 
 type DevicesPageProps = {
     devices: Device[];
@@ -120,41 +121,12 @@ function DevicesPage({devices,
                 )
             }
 
-
-            <label>
-                Search by name{" "}
-                <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.currentTarget.value)}
-                />
-            </label>
-            <span className="summary">
-                Showing {visibleDevices.length} of {devices.length} devices
-            </span>
-            <div className="actions">
-                <button onClick={() => setActivityFilter("all")}
-                        disabled={activityFilter === "all"}>
-                    All
-                </button>
-                <button onClick={() => setActivityFilter("active")}
-                        disabled={activityFilter === "active"}>
-                    Active
-                </button>
-                <button onClick={() => setActivityFilter("inactive")}
-                        disabled={activityFilter === "inactive"}>
-                    Inactive
-                </button>
-                <button className="danger"
-                        onClick={() => {
-                            setSearchQuery("")
-                            setActivityFilter("all")
-                        }}
-                        disabled={searchQuery === "" && activityFilter === "all"}
-                >
-                    Reset filters
-                </button>
-            </div>
+            <DeviceFilters devicesLength={devices.length}
+                           visibleDevicesLength={visibleDevices.length}
+                           activityFilter={activityFilter}
+                           setActivityFilter={setActivityFilter}
+                           searchQuery={searchQuery}
+                           setSearchQuery={setSearchQuery}/>
 
             <DeviceList
                 devices={visibleDevices}
