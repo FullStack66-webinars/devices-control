@@ -1,5 +1,5 @@
 export type Platform = "Android" | "iOS" | "Linux" | "Windows" | "macOS";
-
+export type ActivityFilter = "all" | "active" | "inactive";
 export type Device = {
     id: string;
     name: string;
