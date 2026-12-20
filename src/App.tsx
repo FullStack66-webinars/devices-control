@@ -16,8 +16,6 @@ function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
-
-
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
@@ -38,19 +36,25 @@ function App() {
 
     }, [devices, canPersist]);
 
+
+
+    function deleteDevice(id: string): void {
+        setDevices(prev => prev.filter(device => device.id !== id));
+    }
     function editDevice(id: string, newName: string): string {
         const error = validateDeviceName(newName, devices, id);
+
         if (error) {
             return error;
         }
 
         const name = newName.trim();
-        setDevices(prev => prev.map(device => (device.id === id ? {...device, name} : device)));
-        return "";
-    }
 
-    function deleteDevice(id: string): void {
-        setDevices(prev => prev.filter(device => device.id !== id));
+        setDevices(prev => prev.map(device => (
+            device.id === id ? {...device, name} : device
+        )));
+
+        return "";
     }
 
     function toggleDeviceStatus(id: string): void {
@@ -174,7 +178,10 @@ function App() {
                 />}/>
                 <Route
                 path='/devices/:id'
-                element={<DevicesDetailPage devices={devices} toggleDeviceStatus={toggleDeviceStatus}/>}
+                element={<DevicesDetailPage devices={devices}
+                                            toggleDeviceStatus={toggleDeviceStatus}
+                                            editDevice={editDevice}
+                />}
                 />
                 <Route path="*" element={<NotFoundPage/>}/>
             </Routes>

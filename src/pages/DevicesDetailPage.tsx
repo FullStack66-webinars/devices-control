@@ -1,14 +1,19 @@
 import {Link, useParams} from "react-router";
 import {Device} from "../types/device";
-import {JSX} from "react";
+import {JSX, useState} from "react";
 
 interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
+    editDevice: (id: string, newName: string) => string;
 }
 
-export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
+export default function DevicesDetailPage({devices, toggleDeviceStatus, editDevice}: DevicesDetailPageProps): JSX.Element {
+    const [isEditing, setIsEditing]= useState(false);
+    const [draftName,setDraftName]=useState("");
+    const [nameError,setNameError]=useState("");
     const {id} = useParams();
+
 
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
@@ -20,6 +25,26 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
             </main>
         )
     }
+    const handleStartEditing=()=>{
+            setIsEditing(true);
+            setDraftName(device.name);
+            setNameError("");
+    }
+    const handleSave = () => {
+        const error = editDevice(device.id, draftName);
+        if (error){
+            setNameError(error);
+            return
+        }
+        setNameError("");
+        setIsEditing(false);
+    }
+    const handleCancel = () => {
+        setIsEditing(false);
+        setDraftName(device.name);
+        setNameError("");
+    }
+    
     return (
         <main className="page">
             <h1>{device.name}</h1>
@@ -28,8 +53,18 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
 
             <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
             <div className="actions"><button onClick={() => toggleDeviceStatus(device.id)}> {device.isActive? "Deactivate" : "Activate"}</button>
+              <>
+                  <input  type="text"
+                          value={draftName}
+                          onChange={(event)=>setDraftName(event.currentTarget.value)}
+                  />
+                  {nameError && <p>{nameError}</p>}
+                   <button onClick={handleSave}>Save</button>
+                   <button onClick={handleCancel}>Cancel</button>
+              </>
              <Link className="link" to="/">Back to devices</Link>
             </div>
+            <button onClick={handleStartEditing}>Edit</button>
         </main>
     )
 }
