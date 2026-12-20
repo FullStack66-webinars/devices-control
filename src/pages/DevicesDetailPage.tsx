@@ -1,19 +1,22 @@
-import {Link, useParams} from "react-router";
-import {Device} from "../types/device";
+import {Link, useNavigate, useParams} from "react-router";
+import type {Device} from "../types/device";
 import {JSX, useState} from "react";
 
 interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
+    deleteDevice: (id: string) => void;
 }
 
 export default function DevicesDetailPage({
                                               devices,
                                               toggleDeviceStatus,
-                                              editDevice
+                                              editDevice,
+                                              deleteDevice
                                           }: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
+    const navigate = useNavigate();
 
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState("");
@@ -30,7 +33,7 @@ export default function DevicesDetailPage({
         )
     }
 
-    const handleSave= () => {
+    const handleSave = () => {
         const error = editDevice(device.id, draftName);
         setNameError(error);
 
@@ -39,7 +42,7 @@ export default function DevicesDetailPage({
         }
     }
 
-    const handleCancel = ()=> {
+    const handleCancel = () => {
         setNameError("");
         setIsEditing(false);
     }
@@ -88,9 +91,7 @@ export default function DevicesDetailPage({
                     )}
                 </>
             ) : (
-                <h2>
-                    <Link to={`/devices/${device.id}`}>{device.name}</Link>
-                </h2>
+                <h2>{device.name}</h2>
             )}
             <p>Device ID: {id}</p>
             <p>Platform: {device.platform}</p>
@@ -103,6 +104,17 @@ export default function DevicesDetailPage({
                     Edit
                 </button>
                 <button
+                    className="danger"
+                    disabled={isEditing}
+                    onClick={() => {
+                        deleteDevice(device.id)
+                        navigate("/", {replace: true})
+                    }}
+                >
+                    Delete
+                </button>
+                <button
+                    disabled={isEditing}
                     onClick={() => toggleDeviceStatus(device.id)}
                 >
                     {device.isActive ? "Deactivate" : "Activate"}
