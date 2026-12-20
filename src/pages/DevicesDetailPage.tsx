@@ -1,13 +1,14 @@
 import {useParams, Link} from "react-router";
-import {Device} from "../types/device";
-import {JSX} from "react";
+import type {Device} from "../types/device";
+import {useState, type JSX} from "react";
+
 interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
 }
 
-export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
+export default function DevicesDetailPage({devices, toggleDeviceStatus, editDevice}: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
 
     const device = devices.find((device) => device.id === id);
@@ -23,6 +24,7 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
     return (
         <main className="page">
             <h1>{device.name}</h1>
+            <DeviceNameEditor key={device.id} device={device} editDevice={editDevice}/>
             <>Device ID: {id}</>
             <p>Platform: {device.platform}</p>
             <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
@@ -32,4 +34,54 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
             <Link className="link" to="/">Back to devices</Link>
         </main>
     )
+}
+
+interface DeviceNameEditorProps {
+    device: Device;
+    editDevice: DevicesDetailPageProps["editDevice"];
+}
+
+function DeviceNameEditor({device, editDevice}: DeviceNameEditorProps) {
+    const [isEditing, setIsEditing] = useState(false);
+    const [draftName, setDraftName] = useState(device.name);
+    const [nameError, setNameError] = useState("");
+
+    function handleEdit() {
+        setDraftName(device.name);
+        setNameError("");
+        setIsEditing(true);
+    }
+
+    function handleSave() {
+        const error = editDevice(device.id, draftName);
+        setNameError(error);
+        if (!error) setIsEditing(false);
+    }
+
+    if (!isEditing) {
+        return <button onClick={handleEdit}>Edit</button>;
+    }
+
+    return (
+        <form onSubmit={event => {
+            event.preventDefault();
+            handleSave();
+        }}>
+            <input
+                className="name-input"
+                aria-label="Device name"
+                aria-invalid={Boolean(nameError)}
+                aria-describedby={nameError ? "name-error" : undefined}
+                autoFocus
+                value={draftName}
+                onChange={event => {
+                    setDraftName(event.target.value);
+                    setNameError("");
+                }}
+            />
+            {nameError && <span className="field-error" id="name-error" role="alert">{nameError}</span>}
+            <button type="submit">Save</button>
+            <button type="button" onClick={() => setIsEditing(false)}>Cancel</button>
+        </form>
+    );
 }
