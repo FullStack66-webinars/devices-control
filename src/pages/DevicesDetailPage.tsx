@@ -1,4 +1,4 @@
-import {Link, useParams} from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import type {Device} from "../types/device";
 import {useState, type JSX} from "react";
 
@@ -6,6 +6,7 @@ interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
+    deleteDevice: (id: string) => void;
 }
 
 interface DeviceNameEditorProps {
@@ -23,7 +24,11 @@ function DeviceNameEditor({name, onSave}: DeviceNameEditorProps) {
     }
 
     if (draft === null) {
-        return <button type="button" onClick={() => setDraft(name)}>Edit</button>;
+        return (
+            <div className="actions">
+                <button type="button" onClick={() => setDraft(name)}>Edit</button>
+            </div>
+        );
     }
 
     return (
@@ -60,9 +65,10 @@ function DeviceNameEditor({name, onSave}: DeviceNameEditorProps) {
 }
 
 export default function DevicesDetailPage({
-    devices, toggleDeviceStatus, editDevice
+    devices, toggleDeviceStatus, editDevice, deleteDevice
 }: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
+    const navigate = useNavigate();
 
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
@@ -74,8 +80,14 @@ export default function DevicesDetailPage({
             </main>
         );
     }
+
+    const handleDelete = () => {
+        deleteDevice(device.id);
+        navigate("/", {replace: true});
+    };
+
     return (
-        <main className="page">
+        <main className="page device-details">
             <h1>{device.name}</h1>
             <DeviceNameEditor
                 key={device.id}
@@ -89,6 +101,9 @@ export default function DevicesDetailPage({
             <div className="actions">
                 <button type="button" onClick={() => toggleDeviceStatus(device.id)}>
                     {device.isActive ? "Deactivate" : "Activate"}
+                </button>
+                <button type="button" className="danger" onClick={handleDelete}>
+                    Delete
                 </button>
             </div>
             <Link className="link" to="/">Back to devices</Link>
