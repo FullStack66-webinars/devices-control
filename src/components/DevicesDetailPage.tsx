@@ -1,8 +1,7 @@
-import {Link, useParams} from "react-router";
+import {Link, useNavigate, useParams} from "react-router";
 import {Device} from "../types/device";
 import {JSX} from "react";
 import DeviceCard from "./DeviceCard";
-import NotFoundPage from "./NotFoundPage";
 import NotFoundDevice from "./NotFoundDevice";
 
 interface DevicesDetailPageProps {
@@ -16,12 +15,19 @@ export default function DevicesDetailPage({devices,
                                               deleteDevice,
                                               editDevice,
                                               toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
+
+    const navigate = useNavigate();
+    function handleDelete(id:string) {
+        deleteDevice(id);
+        navigate("/", { replace: true });
+    }
+
     const {id} = useParams();
 
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
         return (
-            <NotFoundDevice/>
+            <NotFoundDevice id={id}/>
         )
     }
     return (
@@ -31,7 +37,7 @@ export default function DevicesDetailPage({devices,
                 <DeviceCard
                     key={device.id}
                     device={device}
-                    deleteDevice={deleteDevice}
+                    deleteDevice={handleDelete}
                     editDevice={editDevice}
                     toggleDeviceStatus={toggleDeviceStatus}
                     isDetailCard={true}
