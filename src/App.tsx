@@ -90,7 +90,8 @@ function App() {
                        element={<SummaryPage devices={devices} activeDeviceCount={activeDeviceCount}/>}/>
                 <Route
                     path='/devices/:id'
-                    element={<DevicesDetailPage devices={devices} toggleDeviceStatus={toggleDeviceStatus}/>}
+                    element={<DevicesDetailPage devices={devices} toggleDeviceStatus={toggleDeviceStatus}
+                                                editDevice={editDevice}/>}
                 />
                 <Route path="*" element={<NotFoundPage/>}/>
             </Routes>
