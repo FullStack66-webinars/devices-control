@@ -1,13 +1,67 @@
 import {Link, useParams} from "react-router";
 import type {Device} from "../types/device";
-import type {JSX} from "react";
+import {useState, type JSX} from "react";
 
 interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
+    editDevice: (id: string, newName: string) => string;
 }
 
-export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
+interface DeviceNameEditorProps {
+    name: string;
+    onSave: (name: string) => string;
+}
+
+function DeviceNameEditor({name, onSave}: DeviceNameEditorProps) {
+    const [draft, setDraft] = useState<string | null>(null);
+    const [error, setError] = useState("");
+
+    function cancel() {
+        setDraft(null);
+        setError("");
+    }
+
+    if (draft === null) {
+        return <button type="button" onClick={() => setDraft(name)}>Edit</button>;
+    }
+
+    return (
+        <form onSubmit={(event) => {
+            event.preventDefault();
+            const message = onSave(draft);
+            setError(message);
+            if (!message) setDraft(null);
+        }}>
+            <label>
+                Device name
+                <input
+                    className="name-input"
+                    autoFocus
+                    value={draft}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "name-error" : undefined}
+                    onChange={(event) => {
+                        setDraft(event.currentTarget.value);
+                        setError("");
+                    }}
+                    onKeyDown={(event) => {
+                        if (event.key === "Escape") cancel();
+                    }}
+                />
+            </label>
+            {error && <span className="field-error" id="name-error" role="alert">{error}</span>}
+            <div className="actions">
+                <button type="submit">Save</button>
+                <button type="button" onClick={cancel}>Cancel</button>
+            </div>
+        </form>
+    );
+}
+
+export default function DevicesDetailPage({
+    devices, toggleDeviceStatus, editDevice
+}: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
 
     const device = devices.find((device) => device.id === id);
@@ -23,6 +77,11 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus}: Devices
     return (
         <main className="page">
             <h1>{device.name}</h1>
+            <DeviceNameEditor
+                key={device.id}
+                name={device.name}
+                onSave={(name) => editDevice(device.id, name)}
+            />
 
             <p>Device ID: {device.id}</p>
             <p>Platform: {device.platform}</p>
