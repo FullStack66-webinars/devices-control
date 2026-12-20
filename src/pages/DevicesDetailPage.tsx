@@ -4,6 +4,7 @@ import {JSX} from "react";
 interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string) => void;
+    editDevice: (id: string, newName: string) => string;
 }
 
 export default function DevicesDetailPage({devices, toggleDeviceStatus}: DevicesDetailPageProps): JSX.Element {
