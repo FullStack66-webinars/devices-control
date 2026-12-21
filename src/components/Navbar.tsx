@@ -5,6 +5,7 @@ export default function Navbar() {
         <nav className="actions">
             <Link to="/">Devices</Link>
             <Link to="/summary">Summary</Link>
+            <Link to="/server-devices">Server Devices</Link>
         </nav>
     );
 }
