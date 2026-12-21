@@ -20,6 +20,7 @@ function App() {
     const [activityFilter, setActivityFilter] = useState<ActivityFilter>("all");
     const [searchQuery, setSearchQuery] = useState("");
     const activeDeviceCount = countActiveDevices(devices);
+    const devicesLength = devices.length;
 
     useEffect(() => {
         document.title = `Active devices: ${activeDeviceCount}`;
@@ -87,7 +88,7 @@ function App() {
                                                       setActivityFilter={setActivityFilter}
                                                       setSearchQuery={setSearchQuery} searchQuery={searchQuery}/>}/>
                 <Route path="/summary"
-                       element={<SummaryPage devices={devices} activeDeviceCount={activeDeviceCount}/>}/>
+                       element={<SummaryPage devicesLength={devicesLength} activeDeviceCount={activeDeviceCount}/>}/>
                 <Route
                     path='/devices/:id'
                     element={<DevicesDetailPage devices={devices} toggleDeviceStatus={toggleDeviceStatus}

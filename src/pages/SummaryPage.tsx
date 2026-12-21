@@ -1,23 +1,22 @@
-import {Device} from "../types/device";
 import {Link} from "react-router";
 
 interface SummaryPageProps {
-    devices: Device[];
+    devicesLength: number;
     activeDeviceCount: number;
 }
 
-function SummaryPage({devices, activeDeviceCount}: SummaryPageProps) {
+function SummaryPage({devicesLength, activeDeviceCount}: SummaryPageProps) {
     return (
         <main className="page">
             <h1>Device summary</h1>
             <p className="summary">
-                Number of devices: {devices.length}
+                Number of devices: {devicesLength}
             </p>
             <p className="summary">
                 Active devices: {activeDeviceCount}
             </p>
             <p className="summary">
-                Inactive devices: {devices.length - activeDeviceCount}
+                Inactive devices: {devicesLength - activeDeviceCount}
             </p>
             <Link className="link" to="/">Back to devices</Link>
         </main>
