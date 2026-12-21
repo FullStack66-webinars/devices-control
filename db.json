@@ -1,0 +1,11 @@
+{
+  "devices": [
+    { "id": "srv-1", "name": "Server Pixel", "platform": "Android", "isActive": true },
+    { "id": "srv-2", "name": "Server MacBook", "platform": "macOS", "isActive": false },
+    { "id": "srv-3", "name": "Server ThinkPad", "platform": "Linux", "isActive": true }
+  ],
+  "empty": [],
+  "broken": [
+    { "id": "bad-1", "name": "Test phone", "platform": "Android", "isActive": "false" }
+  ]
+}
