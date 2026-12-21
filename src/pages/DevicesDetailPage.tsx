@@ -58,8 +58,9 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus, editDevi
             <p>Platform: {device.platform}</p>
 
             <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
-            <div className="actions"><button onClick={() => toggleDeviceStatus(device.id)}> {device.isActive? "Deactivate" : "Activate"}</button>
-              <>
+            <div className="actions"><button onClick={() => toggleDeviceStatus(device.id)}>
+                {device.isActive? "Deactivate" : "Activate"}</button>
+                {isEditing?(<>
                   <input  type="text"
                           value={draftName}
                           onChange={(event)=>setDraftName(event.currentTarget.value)}
@@ -67,11 +68,15 @@ export default function DevicesDetailPage({devices, toggleDeviceStatus, editDevi
                   {nameError && <p>{nameError}</p>}
                    <button onClick={handleSave}>Save</button>
                    <button onClick={handleCancel}>Cancel</button>
-                  <button onClick={handleDelete}>Delete</button>
-              </>
-             <Link className="link" to="/">Back to devices</Link>
+
+              </>  ) :
+                    ( <button onClick={handleStartEditing}>Edit</button>)}
+
+                 <button onClick={handleDelete}>Delete</button>
+                 <Link className="link" to="/">Back to devices</Link>
+
+
             </div>
-            <button onClick={handleStartEditing}>Edit</button>
         </main>
     )
 }
