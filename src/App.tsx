@@ -5,16 +5,16 @@ import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
-import {Route, Routes, Link} from "react-router";
+import {Route, Routes} from "react-router";
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
 import { Navbar } from "./components/Navbar";
+import { filterDevices, type ActivityFilter } from "./utils/filterDevices";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
 
-type ActivityFilter = "all" | "active" | "inactive";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -43,7 +43,7 @@ function App() {
         }
 
         const name = newName.trim();
-        setDevices(prev => prev.map(device => (device.id === id ? {...device, name} : device)));
+        setDevices(prev => prev.map(device => (device.id === id ? {...device, name}  : device)));
         return "";
     }
 
@@ -83,20 +83,7 @@ function App() {
         setCanPersist(true);
     }
 
-    const query = searchQuery.trim().toLowerCase();
-    const visibleDevices = devices.filter(device => {
-
-        const matchesName = device.name.toLowerCase().includes(query);
-        if (!matchesName) return false;
-
-        if (activityFilter === "active") {
-            return device.isActive;
-        }
-        if (activityFilter === "inactive") {
-            return !device.isActive;
-        }
-        return true;
-    });
+    const visibleDevices = filterDevices(devices, searchQuery, activityFilter);
 
 
     const emptyMessage = devices.length === 0
