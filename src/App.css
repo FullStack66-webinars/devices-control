@@ -61,6 +61,14 @@
     margin-top: 16px;
 }
 
+.device-details .actions {
+    gap: 16px;
+}
+
+.device-details .actions + .link {
+    margin-top: 16px;
+}
+
 .actions button {
     border: 0;
     border-radius: 8px;

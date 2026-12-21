@@ -1,5 +1,6 @@
 import {useState, useEffect} from 'react'
 import './App.css'
+import DeviceFilters, {type ActivityFilter} from "./components/DeviceFilters";
 import DeviceList from "./components/DeviceList";
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import DeviceForm from "./components/DeviceForm";
@@ -8,12 +9,11 @@ import type {Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes, Link} from "react-router";
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
+import SummaryPage from "./pages/SummaryPage";
 
 function countActiveDevices(devices: Device[]): number {
     return devices.filter(device => device.isActive).length;
 }
-
-type ActivityFilter = "all" | "active" | "inactive";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -141,41 +141,14 @@ function App() {
                 )
             }
 
-
-            <label>
-                Search by name{" "}
-                <input
-                    type="search"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.currentTarget.value)}
-                />
-            </label>
-            <span className="summary">
-                Showing {visibleDevices.length} of {devices.length} devices
-            </span>
-            <div className="actions">
-                <button onClick={() => setActivityFilter("all")}
-                        disabled={activityFilter === "all"}>
-                    All
-                </button>
-                <button onClick={() => setActivityFilter("active")}
-                        disabled={activityFilter === "active"}>
-                    Active
-                </button>
-                <button onClick={() => setActivityFilter("inactive")}
-                        disabled={activityFilter === "inactive"}>
-                    Inactive
-                </button>
-                <button className="danger"
-                        onClick={() => {
-                            setSearchQuery("")
-                            setActivityFilter("all")
-                        }}
-                        disabled={searchQuery === "" && activityFilter === "all"}
-                >
-                    Reset filters
-                </button>
-            </div>
+            <DeviceFilters
+                searchQuery={searchQuery}
+                activityFilter={activityFilter}
+                visibleCount={visibleDevices.length}
+                total={devices.length}
+                onSearchChange={setSearchQuery}
+                onActivityChange={setActivityFilter}
+            />
 
             <DeviceList
                 devices={visibleDevices}
@@ -184,20 +157,6 @@ function App() {
                 editDevice={editDevice}
                 toggleDeviceStatus={toggleDeviceStatus}
             />
-        </main>
-    );
-    const summaryPage = (
-        <main className="page">
-            <h1>Device summary</h1>
-            <p className="summary">
-                Number of devices: {devices.length}
-            </p>
-            <p className="summary">
-                Active devices: {activeDeviceCount}
-            </p>
-            <p className="summary">
-                Inactive devices: {devices.length - activeDeviceCount}
-            </p>
         </main>
     );
 
@@ -209,10 +168,20 @@ function App() {
             </nav>
             <Routes>
                 <Route path="/" element={devicePage}/>
-                <Route path="/summary" element={summaryPage}/>
                 <Route
-                path='/devices/:id'
-                element={<DevicesDetailPage devices={devices}/>}
+                    path="/summary"
+                    element={<SummaryPage total={devices.length} active={activeDeviceCount}/>}
+                />
+                <Route
+                    path="/devices/:id"
+                    element={
+                        <DevicesDetailPage
+                            devices={devices}
+                            toggleDeviceStatus={toggleDeviceStatus}
+                            editDevice={editDevice}
+                            deleteDevice={deleteDevice}
+                        />
+                    }
                 />
                 <Route path="*" element={<NotFoundPage/>}/>
             </Routes>
