@@ -1,7 +1,9 @@
 import DeviceCard from "./DeviceCard";
 import type {Device} from "../types/device.ts";
 
-type DeviceListProps = {
+
+type EditableProps = {
+    readOnly?: false;
     devices: Device[];
     emptyMessage: string;
     deleteDevice: (id: string) => void;
@@ -9,14 +11,18 @@ type DeviceListProps = {
     toggleDeviceStatus: (id: string) => void;
 }
 
+type ReadOnlyProps = {
+    readOnly: true;
+    devices: Device[];
+    emptyMessage: string;
+};
 
-export default function DeviceList({
-                                       devices,
-                                       emptyMessage,
-                                       deleteDevice,
-                                       editDevice,
-                                       toggleDeviceStatus
-                                   }: DeviceListProps) {
+type DeviceListProps = EditableProps | ReadOnlyProps;
+
+
+export default function DeviceList(props: DeviceListProps) {
+    const {devices, emptyMessage} = props;
+
     if (devices.length === 0) {
         return <p className="muted">{emptyMessage}</p>;
     }
@@ -24,13 +30,15 @@ export default function DeviceList({
     return (
         <div className="device-list">
             {devices.map((device) => (
-                <DeviceCard
-                    key={device.id}
-                    device={device}
-                    deleteDevice={deleteDevice}
-                    editDevice={editDevice}
-                    toggleDeviceStatus={toggleDeviceStatus}
-                />
+                props.readOnly
+                    ? <DeviceCard key={device.id} readOnly={true} device={device}/>
+                    : <DeviceCard
+                        key={device.id}
+                        device={device}
+                        deleteDevice={props.deleteDevice}
+                        editDevice={props.editDevice}
+                        toggleDeviceStatus={props.toggleDeviceStatus}
+                    />
             ))}
         </div>
     );
