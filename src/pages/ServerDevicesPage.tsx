@@ -44,11 +44,12 @@ export default function ServerDevicesPage() {
                 <article>
                     <p className="summary">Number of devices: {request.data.length}</p>
                     <p className="summary">Active devices: {countActiveDevices(request.data)}</p>
-                    <p className="summary">Inactive devices: {request.data.length - countActiveDevices(request.data)}</p>
-                    <div className="actions">
-                        <button onClick={loadDevices}>Load Devices</button>
-                    </div>
+                    <p className="summary">Inactive devices:
+                        {request.data.length - countActiveDevices(request.data)}</p>
                     <DeviceList readOnly={true} devices={request.data} emptyMessage={"No devices found"}/>
+                    <div className="actions">
+                        <button onClick={loadDevices}>Refresh</button>
+                    </div>
                 </article>}
             {request.status === 'error' && <article>
                 <p>{request.message}</p>
