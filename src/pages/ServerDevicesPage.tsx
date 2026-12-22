@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
+import DeviceList from "../components/DeviceList";
 
 type RequestState =
     | { status: 'idle' }
@@ -57,21 +58,10 @@ export default function ServerDevicesPage() {
             }
             {
                 request.status === 'success' && (
-                    request.data.length === 0 ?
-                        <div className="muted">
-                            <p>No devices found!</p>
-                        </div> :
-                        <div>
-                            <ul>
-                                {request.data.map((device: Device) => (
-                                    <li key={device.id}>
-                                        <p>{device.name}</p>
-                                        <p>Platform: {device.platform}</p>
-                                        <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
+                    <DeviceList
+                        devices={request.data}
+                        emptyMessage="No devices found"
+                        readOnly />
                 )
             }
         </main>
