@@ -2,6 +2,7 @@ import {useState} from "react";
 import {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
 import DeviceList from "../components/DeviceList";
+import {countActiveDevices} from "../utils/deviceUtils";
 
 type RequestState =
     | { status: 'idle' }
@@ -41,6 +42,9 @@ export default function ServerDevicesPage() {
                 <p>Loading...</p>}
             {request.status === 'success' &&
                 <article>
+                    <p className="summary">Number of devices: {request.data.length}</p>
+                    <p className="summary">Active devices: {countActiveDevices(request.data)}</p>
+                    <p className="summary">Inactive devices: {request.data.length - countActiveDevices(request.data)}</p>
                     <div className="actions">
                         <button onClick={loadDevices}>Load Devices</button>
                     </div>
