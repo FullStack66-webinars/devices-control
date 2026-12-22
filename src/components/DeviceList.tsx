@@ -1,22 +1,12 @@
-import DeviceCard from "./DeviceCard";
+import DeviceCard, {type DeviceMode} from "./DeviceCard";
 import type {Device} from "../types/device.ts";
 
 type DeviceListProps = {
     devices: Device[];
     emptyMessage: string;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-}
+} & DeviceMode;
 
-
-export default function DeviceList({
-                                       devices,
-                                       emptyMessage,
-                                       deleteDevice,
-                                       editDevice,
-                                       toggleDeviceStatus
-                                   }: DeviceListProps) {
+export default function DeviceList({devices, emptyMessage, ...mode}: DeviceListProps) {
     if (devices.length === 0) {
         return <p className="muted">{emptyMessage}</p>;
     }
@@ -27,9 +17,7 @@ export default function DeviceList({
                 <DeviceCard
                     key={device.id}
                     device={device}
-                    deleteDevice={deleteDevice}
-                    editDevice={editDevice}
-                    toggleDeviceStatus={toggleDeviceStatus}
+                    {...mode}
                 />
             ))}
         </div>
