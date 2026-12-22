@@ -3,10 +3,10 @@ import {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
 
 type RequestState =
-    | {status : 'idle'}
-    | {status: 'loading'}
-    | {status : 'success'; data: Device[]}
-    | {status: 'error'; message: string}
+    | { status: 'idle' }
+    | { status: 'loading' }
+    | { status: 'success'; data: Device[] }
+    | { status: 'error'; message: string }
 
 export default function ServerDevicesPage() {
     const [request, setRequest] = useState<RequestState>({status: 'idle'});
@@ -31,7 +31,27 @@ export default function ServerDevicesPage() {
     return (
         <main className="page">
             <h1>Server Devices</h1>
+            {request.status === 'idle' && <button onClick={loadDevices}>Load Devices</button>}
+            {request.status === 'loading' &&
+                <article><p>Loading...</p></article>}
+            {request.status === 'success' &&
+                <article>
+                    <button onClick={loadDevices}>Load Devices</button>
 
+                    {request.data.length === 0
+                        ? <p>No devices found</p>
+                        :
+                        <ul>{request.data.map((device) => (
+                            <li key={device.id}>
+                                {device.name} - {device.platform} - {device.isActive ? "Active" : "Inactive"}
+                            </li>
+                        ))}
+                        </ul>}
+                </article>}
+            {request.status === 'error' && <article>
+                <p>{request.message}</p>
+                <button onClick={loadDevices}>Retry</button>
+            </article>}
         </main>
     );
 }
