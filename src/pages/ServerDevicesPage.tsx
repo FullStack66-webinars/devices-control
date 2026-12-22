@@ -32,17 +32,25 @@ export default function ServerDevicesPage() {
     return (
         <main className="page">
             <h1>Server Devices</h1>
-            {request.status === 'idle' && <button onClick={loadDevices}>Load Devices</button>}
+            {request.status === 'idle' &&
+                <div className="actions">
+                    <button onClick={loadDevices}>Load Devices</button>
+                </div>
+            }
             {request.status === 'loading' &&
-                <article><p>Loading...</p></article>}
+                <p>Loading...</p>}
             {request.status === 'success' &&
                 <article>
-                    <button onClick={loadDevices}>Load Devices</button>
+                    <div className="actions">
+                        <button onClick={loadDevices}>Load Devices</button>
+                    </div>
                     <DeviceList readOnly={true} devices={request.data} emptyMessage={"No devices found"}/>
                 </article>}
             {request.status === 'error' && <article>
                 <p>{request.message}</p>
-                <button onClick={loadDevices}>Retry</button>
+                <div className="actions">
+                    <button onClick={loadDevices}>Retry</button>
+                </div>
             </article>}
         </main>
     );
