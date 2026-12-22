@@ -53,6 +53,7 @@ export default function ServerDevicesPage() {
             {request.status === "success" && (
                 <>
                     <DeviceStats devices={request.data}/>
+                    <button onClick={loadDevices}>Refresh</button>
                     <DeviceList
                         devices={request.data}
                         emptyMessage="No devices found"
