@@ -2,11 +2,11 @@ import {Device} from "../types/device";
 import {isDevice} from "../utils/deviceValidation";
 import {fetchJson} from "./fetchJson";
 
-const url = "http://localhost:3000/devices/"
+export const deviceEndpoints = ["/devices/", "/broken", "/empty", "/missing"] as const;
+export type DeviceEndpoint = typeof deviceEndpoints[number];
 
-export async function getDevices() : Promise<Device[]> {
-
-    return  fetchJson<Device[]>(url,parseDevices);
+export async function getDevices(endpoint: DeviceEndpoint = "/devices/"): Promise<Device[]> {
+    return fetchJson<Device[]>(`http://localhost:3000${endpoint}`, parseDevices);
 }
 
 export function parseDevices(data: unknown): Device[] {
