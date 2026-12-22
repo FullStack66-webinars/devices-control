@@ -32,6 +32,34 @@ export default function ServerDevicesPage() {
         <main className="page">
             <h1>Server Devices</h1>
 
+            {request.status === "idle" && (
+                <button onClick={loadDevices}>Load devices</button>
+            )}
+
+            {request.status === "loading" && (
+                <p role="status">Loading devices...</p>
+            )}
+
+            {request.status === "success" && (
+                request.data.length === 0 ? (
+                    <p>No devices found</p>
+                ) : (
+                    <ul>
+                        {request.data.map(device => (
+                            <li key={device.id}>
+                                {device.name} ({device.platform}) - {device.isActive ? "Active" : "Inactive"}
+                            </li>
+                        ))}
+                    </ul>
+                )
+            )}
+
+            {request.status === "error" && (
+                <>
+                    <p role="alert">{request.message}</p>
+                    <button onClick={loadDevices}>Retry</button>
+                </>
+            )}
         </main>
     );
 }
