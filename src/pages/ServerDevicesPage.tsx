@@ -31,7 +31,8 @@ export default function ServerDevicesPage() {
     return (
         <main className="page">
             <h1>Server Devices</h1>
-
+            {request.status === 'idle' && <button onClick={loadDevices}>Load devices</button>}
+            {request.status === 'loading' && <p>Loading devices...</p>}
         </main>
     );
 }
