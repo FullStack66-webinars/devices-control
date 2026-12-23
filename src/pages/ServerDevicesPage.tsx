@@ -48,9 +48,12 @@ export default function ServerDevicesPage() {
                     </li>
                 )}
             </ul>}
-            {request.status==="error" && <button onClick={loadDevices}> Retry</button>}
-
-
+            {request.status==="error" &&
+                <div>
+                    <p>{request.message}</p>
+                    <button onClick={loadDevices}> Retry</button>
+            </div>}
+            
         </main>
     );
 }

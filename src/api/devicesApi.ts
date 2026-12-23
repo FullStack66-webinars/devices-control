@@ -2,7 +2,7 @@ import {Device} from "../types/device";
 import {isDevice} from "../utils/deviceValidation";
 import {fetchJson} from "./fetchJson";
 
-const url = "http://localhost:3000/devices/"
+const url = "http://localhost:3000/device/"
 
 export async function getDevices() : Promise<Device[]> {
 
