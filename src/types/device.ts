@@ -20,3 +20,17 @@ export type DeviceErrors = {
 };
 
 export type ActivityFilter = "all" | "active" | "inactive";
+
+export type DeviceControls =
+    | {
+    readOnly?: false;
+    deleteDevice: (id: string) => void;
+    editDevice: (id: string, newName: string) => string;
+    toggleDeviceStatus: (id: string) => void;
+}
+    | {
+    readOnly: true;
+    deleteDevice?: never;
+    editDevice?: never;
+    toggleDeviceStatus?: never;
+};

@@ -1,17 +1,15 @@
 import DeviceCard from "./DeviceCard";
-import type {Device} from "../types/device.ts";
+import type {Device,DeviceControls} from "../types/device.ts";
 
 type DeviceListProps = {
     devices: Device[];
     emptyMessage: string;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-}
+}& DeviceControls;
 
 
 export default function DeviceList({
                                        devices,
+                                       readOnly,
                                        emptyMessage,
                                        deleteDevice,
                                        editDevice,
@@ -24,13 +22,21 @@ export default function DeviceList({
     return (
         <div className="device-list">
             {devices.map((device) => (
-                <DeviceCard
-                    key={device.id}
-                    device={device}
-                    deleteDevice={deleteDevice}
-                    editDevice={editDevice}
-                    toggleDeviceStatus={toggleDeviceStatus}
-                />
+                readOnly ? (
+                    <DeviceCard
+                        key={device.id}
+                        device={device}
+                        readOnly
+                    />
+                ) : (
+                    <DeviceCard
+                        key={device.id}
+                        device={device}
+                        deleteDevice={deleteDevice}
+                        editDevice={editDevice}
+                        toggleDeviceStatus={toggleDeviceStatus}
+                    />
+                )
             ))}
         </div>
     );
