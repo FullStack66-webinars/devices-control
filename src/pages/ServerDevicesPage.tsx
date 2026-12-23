@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {Device} from "../types/device";
+import type {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
 
 type RequestState =
@@ -31,6 +31,36 @@ export default function ServerDevicesPage() {
     return (
         <main className="page">
             <h1>Server Devices</h1>
+            {request.status === "idle" && (
+                <div className="actions">
+                    <button  type="button" onClick={loadDevices}>Load devices</button>
+                </div>
+            )}
+            {request.status === "loading" && (
+                <p className="muted">Loading devices...</p>
+            )}
+            {request.status === "success" && (
+                request.data.length === 0 ? (
+                    <p className="muted">No devices found</p>
+                    ) : (
+                <ul>
+                    {request.data.map((device) => (
+                        <li key={device.id}>
+                            <h2>{device.name}</h2>
+                            <p>Platform: {device.platform}</p>
+                            <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
+                        </li>
+                    ))}
+                </ul>)
+            )}
+            {request.status === "error" && (
+                <>
+                    <p className="field-error" role="alert">{request.message}</p>
+                    <div className="actions">
+                        <button type="button" onClick={loadDevices}>Retry</button>
+                    </div>
+                </>
+            )}
 
         </main>
     );
