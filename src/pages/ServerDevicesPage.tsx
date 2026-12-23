@@ -36,6 +36,12 @@ export default function ServerDevicesPage() {
                 Load devices
             </button>
             {request.status === 'loading' && <p>Loading...</p>}
+            {request.status === 'error' && (
+                <div>
+                    <p>{request.message}</p>
+                    <button onClick={loadDevices}>Retry</button>
+                </div>
+            )}
             {request.status === 'success' && (
                 <ul>
                     {request.data.map(device => (
