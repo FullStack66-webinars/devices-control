@@ -71,6 +71,7 @@ export default function ServerDevicesPage() {
                         ))}
                     </ul>
                 )}
+                    <button onClick={loadDevices}>Refresh</button>
                 </>
             )}
 
