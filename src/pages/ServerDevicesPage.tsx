@@ -41,6 +41,7 @@ export default function ServerDevicesPage() {
                         <li key={device.id}>{device.name} - {device.platform} - {device.isActive ? 'Active' : 'Inactive'}</li>))}
                 </ul>
             )}
+            {request.status === 'success' && request.data.length === 0 && <p>No devices found</p>}
         </main>
     );
 }
