@@ -39,12 +39,12 @@ export default function ServerDevicesPage() {
             <p>Loading devices...</p>}
             {request.status==="success" && request?.data.length===0 && <p>No devices found.</p>}
             {request.status==="success" && request?.data.length> 0 &&
-            <ul>
+            <ul className="device-list">
                 {request?.data.map(device =>
-                    <li key={device.id}>
-                        <p>{device.name}</p>
-                        <p>{device.platform}</p>
-                        <p>{device.isActive? "Active": "Inactive"}</p>
+                    <li className="device-card" key={device.id}>
+                        <h2>{device.name}</h2>
+                        <p>Platform: {device.platform}</p>
+                        <p>Status: {device.isActive? "Active": "Inactive"}</p>
                     </li>
                 )}
             </ul>}
