@@ -1,6 +1,8 @@
 import {useState} from "react";
-import {Device} from "../types/device";
+import type {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
+import DeviceList from "../components/DeviceList";
+import {countActiveDevices} from "../utils/deviceUtils";
 
 type RequestState =
     | {status : 'idle'}
@@ -28,9 +30,39 @@ export default function ServerDevicesPage() {
         }
     }
 
+    const activeDeviceCount = request.status === "success"
+        ? countActiveDevices(request.data) : 0;
+
     return (
         <main className="page">
             <h1>Server Devices</h1>
+            {request.status === "idle" && (
+                <div className="actions">
+                    <button  type="button" onClick={loadDevices}>Load devices</button>
+                </div>
+            )}
+            {request.status === "loading" && (
+                <p className="muted">Loading devices...</p>
+            )}
+            {request.status === "success" && (
+                <>
+                    <p className="summary">Number of devices:{request.data.length}</p>
+                    <p className="summary">Active devices: {activeDeviceCount}</p>
+                    <p className="summary">Inactive devices: {request.data.length - activeDeviceCount}</p>
+                <DeviceList
+                devices={request.data}
+                readOnly={true}
+                emptyMessage="No devices found."/>
+                </>
+            )}
+            {request.status === "error" && (
+                <>
+                    <p className="field-error" role="alert">{request.message}</p>
+                    <div className="actions">
+                        <button type="button" onClick={loadDevices}>Retry</button>
+                    </div>
+                </>
+            )}
 
         </main>
     );
