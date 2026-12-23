@@ -33,6 +33,9 @@ export default function ServerDevicesPage() {
             <h1>Server Devices</h1>
             {request.status === 'idle' && <button onClick={loadDevices}>Load devices</button>}
             {request.status === 'loading' && <p>Loading devices...</p>}
+            {request.status === 'error' && <p>{request.message}</p>}
+            {request.status === 'error' && <button onClick={loadDevices}>Retry</button>}
+            {request.status === 'success' && <p>{request.data.length}</p>}
         </main>
     );
 }
