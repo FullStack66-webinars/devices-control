@@ -17,6 +17,7 @@ export default function ServerDevicesPage() {
             const data = await getDevices();
             setRequest(
                 {status: 'success', data});
+
         } catch (error) {
             const message = error instanceof Error ? error.message :
                 "Could not load devices.";
@@ -28,9 +29,27 @@ export default function ServerDevicesPage() {
         }
     }
 
+
+
     return (
         <main className="page">
             <h1>Server Devices</h1>
+            {request.status === 'idle'&&  <button type="button"  onClick={loadDevices}>Load Devices</button>}
+            {request.status==="loading"&&
+            <p>Loading devices...</p>}
+            {request.status==="success" && request?.data.length===0 && <p>No devices found.</p>}
+            {request.status==="success" && request?.data.length> 0 &&
+            <ul>
+                {request?.data.map(device =>
+                    <li key={device.id}>
+                        <p>{device.name}</p>
+                        <p>{device.platform}</p>
+                        <p>{device.isActive? "Active": "Inactive"}</p>
+                    </li>
+                )}
+            </ul>}
+            {request.status==="error" && <button onClick={loadDevices}> Retry</button>}
+
 
         </main>
     );
