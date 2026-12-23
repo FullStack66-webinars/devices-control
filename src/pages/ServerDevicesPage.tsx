@@ -1,6 +1,8 @@
 import {useState} from "react";
 import {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
+import DeviceList from "../components/DeviceList";
+import {countActiveDevices} from "../utils/deviceUtils";
 
 type RequestState =
     | {status : 'idle'}
@@ -28,6 +30,9 @@ export default function ServerDevicesPage() {
         }
     }
 
+    const total = request.status === 'success' ? request.data.length : 0;
+    const active = request.status === 'success' ? countActiveDevices(request.data) : 0;
+
     return (
         <main className="page">
             <h1>Server Devices</h1>
@@ -43,13 +48,15 @@ export default function ServerDevicesPage() {
                 </div>
             )}
             {request.status === 'success' && (
-                <ul>
-                    {request.data.map(device => (
-                        <li key={device.id}>
-                            {device.name} · {device.platform} · {device.isActive ? 'Active' : 'Inactive'}
-                        </li>
-                    ))}
-                </ul>
+                <>
+                    <p>Total {total} · Active {active} · Inactive {total - active}</p>
+                    <button onClick={loadDevices}>Refresh</button>
+                    <DeviceList
+                        devices={request.data}
+                        emptyMessage="No devices found."
+                        readOnly
+                    />
+                </>
             )}
         </main>
     );
