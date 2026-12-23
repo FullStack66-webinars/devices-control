@@ -31,7 +31,20 @@ export default function ServerDevicesPage() {
     return (
         <main className="page">
             <h1>Server Devices</h1>
-
+            <button onClick={loadDevices}
+                    disabled={request.status === 'loading'}>
+                Load devices
+            </button>
+            {request.status === 'loading' && <p>Loading...</p>}
+            {request.status === 'success' && (
+                <ul>
+                    {request.data.map(device => (
+                        <li key={device.id}>
+                            {device.name} · {device.platform} · {device.isActive ? 'Active' : 'Inactive'}
+                        </li>
+                    ))}
+                </ul>
+            )}
         </main>
     );
 }
