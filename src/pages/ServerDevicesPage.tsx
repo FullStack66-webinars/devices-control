@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
 import DeviceList from "../components/DeviceList";
@@ -12,39 +12,44 @@ type RequestState =
 
 export default function ServerDevicesPage() {
     const [request, setRequest] = useState<RequestState>({status: 'idle'});
-
-    async function loadDevices() {
-        setRequest({status: 'loading'});
-        try {
-            const data = await getDevices();
-            setRequest(
-                {status: 'success', data});
-        } catch (error) {
-            const message = error instanceof Error ? error.message :
-                "Could not load devices.";
-            setRequest(
-                {
-                    status: "error", message
-                }
-            )
-        }
-    }
+    const [attempt, setAttempt] = useState<number>(0);
     const totalDevice = request.status === 'success' ? request.data.length: 0
     const activeDevice = request.status === 'success' ?countActiveDevices(request.data) : 0
     const inactiveDevice = totalDevice - activeDevice
+    function reload(){
+        setRequest({status: 'loading'});
+        setAttempt(n => n + 1);
+        console.log(attempt);
+    }
 
+    useEffect(() => {
+        const controller = new AbortController();
+        const signal = controller.signal;
+        async function loadDevices() {
+            try {
+                const data = await getDevices(signal);
+                if (signal.aborted) return;
+                setRequest(
+                    {status: 'success', data});
+            } catch (error) {
+                if (signal.aborted) return;
+                const message = error instanceof Error ? error.message :
+                    "Could not load devices.";
+                setRequest(
+                    {
+                        status: "error", message
+                    }
+                )
+            }
+        }
+
+        loadDevices();
+        return () => controller.abort();
+    }, [attempt]);
     return (
         <main className="page">
             <h1>Server Devices</h1>
-            {
-                request.status === 'idle' && (
-                    <div className="actions">
-                        <button onClick={loadDevices}>
-                            Load devices
-                        </button>
-                    </div>
-                )
-            }
+
             {
                 request.status === 'loading' && (
                     <div className="muted">
@@ -56,7 +61,7 @@ export default function ServerDevicesPage() {
                 request.status === 'error' && (
                     <div className="warning">
                         <p>{request.message}</p>
-                        <button onClick={loadDevices}>Retry</button>
+                        <button onClick={reload}>Retry</button>
                     </div>
                 )
             }
@@ -73,7 +78,7 @@ export default function ServerDevicesPage() {
                             emptyMessage="No devices found"
                             readOnly />
                         <div className="actions">
-                            <button onClick={loadDevices}>Refresh</button>
+                            <button onClick={reload}>Refresh</button>
                         </div>
 
                     </>

@@ -4,9 +4,9 @@ import {fetchJson} from "./fetchJson";
 
 const url = "http://localhost:3000/devices/"
 
-export async function getDevices() : Promise<Device[]> {
+export async function getDevices(signal?: AbortSignal) : Promise<Device[]> {
 
-    return  fetchJson<Device[]>(url,parseDevices);
+    return  fetchJson<Device[]>(url,parseDevices, {signal});
 }
 
 export function parseDevices(data: unknown): Device[] {
