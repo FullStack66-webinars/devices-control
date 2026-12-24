@@ -12,6 +12,7 @@
     "typecheck": "tsc --project tsconfig.json"
   },
   "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "7.18.7"
