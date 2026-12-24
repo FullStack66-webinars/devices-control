@@ -44,7 +44,7 @@ export default function ServerDevicesPage() {
                         Active {countActiveDevices(request.data)} ·
                         Inactive {request.data.length - countActiveDevices(request.data)}
                     </p>
-
+                    <button onClick={loadDevices}>Refresh</button>
                     {request.data.length === 0 ? (
                         <p>No devices found</p>
                     ) : (
