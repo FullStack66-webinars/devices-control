@@ -1,6 +1,7 @@
 import {useState} from "react";
 import {Device} from "../types/device";
 import {getDevices} from "../api/devicesApi";
+import {countActiveDevices} from "../utils/deviceUtils";
 
 type RequestState =
     | { status: 'idle' }
@@ -36,17 +37,28 @@ export default function ServerDevicesPage() {
             {request.status === 'error' && <div><p>{request.message}</p>
                 <button onClick={loadDevices}>Retry</button>
             </div>}
-            {request.status === 'success' &&
-                (request.data.length === 0 ? <p>No devices found</p> :
-                    <ul>
-                        {request.data.map(device =>
-                            <li key={device.id}>
-                                <p>{device.name}</p>
-                                <p>{device.platform}</p>
-                                <p>{device.isActive ? "Active" : "Inactive"}</p>
-                            </li>
-                        )}
-                    </ul>
+            {request.status === 'success' && (
+                <>
+                    <p>
+                        Total {request.data.length} ·
+                        Active {countActiveDevices(request.data)} ·
+                        Inactive {request.data.length - countActiveDevices(request.data)}
+                    </p>
+
+                    {request.data.length === 0 ? (
+                        <p>No devices found</p>
+                    ) : (
+                        <ul>
+                            {request.data.map(device => (
+                                <li key={device.id}>
+                                    <p>{device.name}</p>
+                                    <p>{device.platform}</p>
+                                    <p>{device.isActive ? "Active" : "Inactive"}</p>
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </>
             )}
         </main>
     );
