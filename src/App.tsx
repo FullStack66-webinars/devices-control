@@ -5,6 +5,7 @@ import DeviceFilters from "./components/DeviceFilters";
 import DeviceList from "./components/DeviceList";
 import DeviceForm from "./components/DeviceForm";
 import Navbar from "./components/Navbar";
+import DeviceActionsContext from "./context/DeviceActionsContext";
 
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
@@ -169,13 +170,18 @@ function App() {
                 onActivityChange={setActivityFilter}
             />
 
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext.Provider
+                value={{
+                    editDevice,
+                    deleteDevice,
+                    toggleDeviceStatus
+                }}
+            >
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext.Provider>
         </main>
     );
 
