@@ -1,9 +1,7 @@
-import {useEffect, useState, useContext} from "react";
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
 // import {QueryClientContext, useQueryClient} from "@tanstack/react-query";
 import {useServerDevices} from "../hooks/useServerDevices";
-
 
 
 export default function ServerDevicesPage() {
@@ -13,11 +11,13 @@ export default function ServerDevicesPage() {
     // const [request, setRequest] = useState<RequestState>({status: 'loading'});
 
     const query = useServerDevices();
-    const {data: devices, isPending, error} = query;
+    const {data: devices, isPending, error, isFetching, isRefetchError} = query;
+
     const totalDevice = devices?.length ?? 0;
-    const activeDevice = devices  ?countActiveDevices(devices) : 0
+    const activeDevice = devices ? countActiveDevices(devices) : 0
     const inactiveDevice = totalDevice - activeDevice
-    function reload(){
+
+    function reload() {
         query.refetch();
     }
 
@@ -48,16 +48,25 @@ export default function ServerDevicesPage() {
                             Active devices: {activeDevice} {" · "}
                             Inactive devices: {inactiveDevice}
                         </p>
+                        {isFetching && (
+                            <div className="muted">
+                                <p>Updating...</p>
+                            </div>)
+                        }
+                        {isRefetchError && (
+                            <div className="muted">
+                                <p>Refresh failed. Showing previous data.</p>
+                            </div>)
+                        }
                         <DeviceList
                             devices={devices}
                             emptyMessage="No devices found"
-                            readOnly />
+                            readOnly/>
                         <div className="actions">
-                            <button onClick={reload}>Refresh</button>
+                            <button onClick={reload} disabled={isFetching}>Refresh</button>
                         </div>
-
                     </>
-                        )
+                )
 
             }
         </main>
