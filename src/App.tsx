@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import { useState, useEffect } from "react";
 import "./App.css";
 
 import DeviceFilters from "./components/DeviceFilters";
@@ -6,9 +6,9 @@ import DeviceList from "./components/DeviceList";
 import DeviceForm from "./components/DeviceForm";
 import Navbar from "./components/Navbar";
 
-import {loadDevices, saveDevices} from "./utils/deviceStorage";
-import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
-import {countActiveDevices, getVisibleDevices} from "./utils/deviceUtils";
+import { loadDevices, saveDevices } from "./utils/deviceStorage";
+import { validateDevice, validateDeviceName } from "./utils/deviceValidation";
+import { countActiveDevices, getVisibleDevices } from "./utils/deviceUtils";
 
 import type {
     ActivityFilter,
@@ -17,12 +17,13 @@ import type {
     DeviceFormData
 } from "./types/device";
 
-import {Route, Routes} from "react-router";
+import { Route, Routes } from "react-router";
 
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import ServerDevicesPage from "./pages/ServerDevicesPage";
+import { DeviceActionsContext } from "./context/DeviceActionsContext";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -58,7 +59,7 @@ function App() {
         const name = newName.trim();
 
         setDevices(prev => prev.map(device =>
-            device.id === id ? {...device, name} : device
+            device.id === id ? { ...device, name } : device
         ));
 
         return "";
@@ -71,7 +72,7 @@ function App() {
     function toggleDeviceStatus(id: string): void {
         setDevices(prev => prev.map(device =>
             device.id === id
-                ? {...device, isActive: !device.isActive}
+                ? { ...device, isActive: !device.isActive }
                 : device
         ));
     }
@@ -169,19 +170,20 @@ function App() {
                 onActivityChange={setActivityFilter}
             />
 
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext.Provider
+                value={{ editDevice, deleteDevice, toggleDeviceStatus }}
+            >
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext.Provider>
         </main>
     );
 
     return (
         <>
-            <Navbar/>
+            <Navbar />
 
             <Routes>
                 <Route
@@ -212,11 +214,11 @@ function App() {
                 />
                 <Route
                     path="/server-devices"
-                    element={<ServerDevicesPage/>}
-                    />
+                    element={<ServerDevicesPage />}
+                />
                 <Route
                     path="*"
-                    element={<NotFoundPage/>}
+                    element={<NotFoundPage />}
                 />
             </Routes>
         </>

@@ -1,35 +1,30 @@
-import {useState} from "react";
-import type {Device} from "../types/device";
-import {Link} from "react-router";
+import { useContext, useState } from "react";
+import type { Device } from "../types/device";
+import { Link } from "react-router";
+import { DeviceActionsContext } from "../context/DeviceActionsContext";
 
 type DeviceCardProps = {
     device: Device;
-    readOnly?: false;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-} |
-    {
-        device: Device;
-        readOnly: true;
-    };
+    readOnly?: boolean;
+};
 
 const getDeviceStatusMessage = (isActive: boolean): string => {
     return isActive ? "Active" : "Inactive";
 };
 
-export default function DeviceCard(props: DeviceCardProps) {
-    const {device} = props
+export default function DeviceCard({
+                                       device,
+                                       readOnly = false,
+                                   }: DeviceCardProps) {
+    const actions = useContext(DeviceActionsContext);
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
     const [nameError, setNameError] = useState("");
 
     function handleSave() {
-        if (
-            props.readOnly
-        )
-            return;
-        const error = props.editDevice(device.id, draftName);
+        if (readOnly || !actions) return;
+
+        const error = actions.editDevice(device.id, draftName);
         setNameError(error);
 
         if (!error) {
@@ -49,10 +44,9 @@ export default function DeviceCard(props: DeviceCardProps) {
 
     return (
         <article className="device-card">
-
-            {props.readOnly ?
-                <h2>{device.name}</h2> :
-                isEditing ? (
+            {readOnly ? (
+                <h2>{device.name}</h2>
+            ) : isEditing ? (
                 <>
                     <input
                         className="name-input"
@@ -60,9 +54,7 @@ export default function DeviceCard(props: DeviceCardProps) {
                         aria-label="Device name"
                         aria-invalid={Boolean(nameError)}
                         aria-describedby={
-                            nameError
-                                ? `edit-name-error-${device.id}`
-                                : undefined
+                            nameError ? `edit-name-error-${device.id}` : undefined
                         }
                         value={draftName}
                         autoFocus
@@ -83,45 +75,41 @@ export default function DeviceCard(props: DeviceCardProps) {
                             id={`edit-name-error-${device.id}`}
                             role="alert"
                         >
-                            {nameError}
-                        </span>
+              {nameError}
+            </span>
                     )}
                 </>
             ) : (
                 <h2>
                     <Link to={`/devices/${device.id}`}>{device.name}</Link>
-                    </h2>
+                </h2>
             )}
 
             <p>Platform: {device.platform}</p>
             <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
-            {!props.readOnly && (
+
+            {!readOnly && actions && (
                 <div className="actions">
-                    <button
-                        disabled={isEditing}
-                        onClick={handleEdit}
-                    >
+                    <button disabled={isEditing} onClick={handleEdit}>
                         Edit
                     </button>
 
                     <button
                         className="danger"
                         disabled={isEditing}
-                        onClick={() => props.deleteDevice(device.id)}
+                        onClick={() => actions.deleteDevice(device.id)}
                     >
                         Delete
                     </button>
 
                     <button
                         disabled={isEditing}
-                        onClick={() => props.toggleDeviceStatus(device.id)}
+                        onClick={() => actions.toggleDeviceStatus(device.id)}
                     >
                         {device.isActive ? "Deactivate" : "Activate"}
                     </button>
                 </div>
             )}
-
-
         </article>
     );
 }
