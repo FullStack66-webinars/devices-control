@@ -1,16 +1,10 @@
-import {useEffect, useState, useContext} from "react";
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
-// import {QueryClientContext, useQueryClient} from "@tanstack/react-query";
 import {useServerDevices} from "../hooks/useServerDevices";
 
 
 
 export default function ServerDevicesPage() {
-    // const fromContext = useContext(QueryClientContext);
-    // const fromHook = useQueryClient();
-    // console.log(fromContext === fromHook);
-    // const [request, setRequest] = useState<RequestState>({status: 'loading'});
 
     const query = useServerDevices();
     const {data: devices, isPending, error} = query;
@@ -51,9 +45,18 @@ export default function ServerDevicesPage() {
                         <DeviceList
                             devices={devices}
                             emptyMessage="No devices found"
-                            readOnly />
+                            readOnly
+                        />
+                        {query.isRefetchError && (
+                            <p className="warning">
+                                Refresh failed. Showing previous data.
+                            </p>
+                        )}
                         <div className="actions">
-                            <button onClick={reload}>Refresh</button>
+                            {query.isFetching && <p>Updating...</p>}
+                            <button onClick={reload} disabled={query.isFetching}>
+                                Refresh
+                            </button>
                         </div>
 
                     </>
