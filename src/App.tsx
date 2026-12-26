@@ -1,4 +1,5 @@
 import {useState, useEffect} from "react";
+import {DeviceActionsContext} from "./context/DeviceActionsContext";
 import "./App.css";
 
 import DeviceFilters from "./components/DeviceFilters";
@@ -168,14 +169,16 @@ function App() {
                 onSearchChange={setSearchQuery}
                 onActivityChange={setActivityFilter}
             />
-
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext value={{
+                toggleDeviceStatus,
+                editDevice,
+                deleteDevice,
+            }}>
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext>
         </main>
     );
 
