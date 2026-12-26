@@ -1,24 +1,18 @@
 import DeviceCard from "./DeviceCard";
-import type {Device} from "../types/device.ts";
-import {JSX} from "react";
+import type { Device } from "../types/device.ts";
+import type { JSX } from "react";
 
 type DeviceListProps = {
     devices: Device[];
-    readOnly?: false;
     emptyMessage: string;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-} |
-{
-    devices: Device[];
-    readOnly: true;
-    emptyMessage: string;
-}
+    readOnly?: boolean;
+};
 
-
-export default function DeviceList(props: DeviceListProps): JSX.Element {
-    const {devices, emptyMessage} = props
+export default function DeviceList({
+                                       devices,
+                                       emptyMessage,
+                                       readOnly = false,
+                                   }: DeviceListProps): JSX.Element {
     if (devices.length === 0) {
         return <p className="muted">{emptyMessage}</p>;
     }
@@ -26,19 +20,7 @@ export default function DeviceList(props: DeviceListProps): JSX.Element {
     return (
         <div className="device-list">
             {devices.map((device) => (
-                props.readOnly ?
-                        <DeviceCard
-                            key={device.id}
-                            device={device}
-                            readOnly
-                        />  :
-                        <DeviceCard
-                            key={device.id}
-                            device={device}
-                            deleteDevice={props.deleteDevice}
-                            editDevice={props.editDevice}
-                            toggleDeviceStatus={props.toggleDeviceStatus}
-                        />
+                <DeviceCard key={device.id} device={device} readOnly={readOnly} />
             ))}
         </div>
     );
