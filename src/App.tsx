@@ -1,5 +1,6 @@
 import {useState, useEffect} from "react";
 import "./App.css";
+import {DeviceActionsContext} from "./context/DeviceActionsContext";
 
 import DeviceFilters from "./components/DeviceFilters";
 import DeviceList from "./components/DeviceList";
@@ -168,14 +169,12 @@ function App() {
                 onSearchChange={setSearchQuery}
                 onActivityChange={setActivityFilter}
             />
-
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext.Provider value={{editDevice, deleteDevice, toggleDeviceStatus}}>
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext.Provider>
         </main>
     );
 
@@ -213,7 +212,7 @@ function App() {
                 <Route
                     path="/server-devices"
                     element={<ServerDevicesPage/>}
-                    />
+                />
                 <Route
                     path="*"
                     element={<NotFoundPage/>}

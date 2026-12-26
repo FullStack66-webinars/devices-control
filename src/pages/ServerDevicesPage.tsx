@@ -1,24 +1,27 @@
-import {useEffect, useState, useContext} from "react";
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
-// import {QueryClientContext, useQueryClient} from "@tanstack/react-query";
 import {useServerDevices} from "../hooks/useServerDevices";
-
+import {useMutation} from "@tanstack/react-query";
+import {updateDevice} from "../api/devicesApi";
+import {DeviceActionsContext} from "../context/DeviceActionsContext";
 
 
 export default function ServerDevicesPage() {
-    // const fromContext = useContext(QueryClientContext);
-    // const fromHook = useQueryClient();
-    // console.log(fromContext === fromHook);
-    // const [request, setRequest] = useState<RequestState>({status: 'loading'});
-
     const query = useServerDevices();
-    const {data: devices, isPending, error} = query;
+    const mutation = useMutation({
+        mutationFn: ({id, isActive}: { id: string; isActive: boolean }) => updateDevice(id, isActive),
+    });
+    const {data: devices, isPending, isFetching, isRefetchError, error} = query;
     const totalDevice = devices?.length ?? 0;
-    const activeDevice = devices  ?countActiveDevices(devices) : 0
+    const activeDevice = devices ? countActiveDevices(devices) : 0
     const inactiveDevice = totalDevice - activeDevice
-    function reload(){
+
+    function reload() {
         query.refetch();
+    }
+
+    function toggleDeviceStatus(id: string, nextIsActive: boolean) {
+        mutation.mutate({id, isActive: nextIsActive})
     }
 
     return (
@@ -48,16 +51,21 @@ export default function ServerDevicesPage() {
                             Active devices: {activeDevice} {" · "}
                             Inactive devices: {inactiveDevice}
                         </p>
-                        <DeviceList
-                            devices={devices}
-                            emptyMessage="No devices found"
-                            readOnly />
+                        {isRefetchError && (<p className='warning'>Refresh failed. Showing previous data.</p>)}
+                        {isFetching && (<p>Updating...</p>)}
+                        {mutation.isError && (<p className="warning">Could not update the device</p>)}
+                        <DeviceActionsContext.Provider value={{toggleDeviceStatus, isPending: mutation.isPending}}>
+                            <DeviceList
+                                devices={devices}
+                                emptyMessage="No devices found"
+                                readOnly/>
+                        </DeviceActionsContext.Provider>
                         <div className="actions">
-                            <button onClick={reload}>Refresh</button>
+                            <button onClick={reload} disabled={isFetching}>Refresh</button>
                         </div>
 
                     </>
-                        )
+                )
 
             }
         </main>
