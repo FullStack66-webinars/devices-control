@@ -1,18 +1,12 @@
-import {useState} from "react";
+import {useState, useContext} from "react";
 import type {Device} from "../types/device";
 import {Link} from "react-router";
+import {DeviceActionsContext} from "../context/DeviceActionsContext";
 
 type DeviceCardProps = {
     device: Device;
-    readOnly?: false;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-} |
-    {
-        device: Device;
-        readOnly: true;
-    };
+    readOnly?: boolean;
+};
 
 const getDeviceStatusMessage = (isActive: boolean): string => {
     return isActive ? "Active" : "Inactive";
@@ -20,16 +14,15 @@ const getDeviceStatusMessage = (isActive: boolean): string => {
 
 export default function DeviceCard(props: DeviceCardProps) {
     const {device} = props
+    const actions = useContext(DeviceActionsContext);
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
     const [nameError, setNameError] = useState("");
 
     function handleSave() {
-        if (
-            props.readOnly
-        )
+        if (actions === null)
             return;
-        const error = props.editDevice(device.id, draftName);
+        const error = actions.editDevice(device.id, draftName);
         setNameError(error);
 
         if (!error) {
@@ -53,49 +46,49 @@ export default function DeviceCard(props: DeviceCardProps) {
             {props.readOnly ?
                 <h2>{device.name}</h2> :
                 isEditing ? (
-                <>
-                    <input
-                        className="name-input"
-                        type="text"
-                        aria-label="Device name"
-                        aria-invalid={Boolean(nameError)}
-                        aria-describedby={
-                            nameError
-                                ? `edit-name-error-${device.id}`
-                                : undefined
-                        }
-                        value={draftName}
-                        autoFocus
-                        onBlur={handleSave}
-                        onKeyDown={(event) => {
-                            if (event.key === "Enter") handleSave();
-                            if (event.key === "Escape") handleCancel();
-                        }}
-                        onChange={(event) => {
-                            setDraftName(event.target.value);
-                            setNameError("");
-                        }}
-                    />
+                    <>
+                        <input
+                            className="name-input"
+                            type="text"
+                            aria-label="Device name"
+                            aria-invalid={Boolean(nameError)}
+                            aria-describedby={
+                                nameError
+                                    ? `edit-name-error-${device.id}`
+                                    : undefined
+                            }
+                            value={draftName}
+                            autoFocus
+                            onBlur={handleSave}
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter") handleSave();
+                                if (event.key === "Escape") handleCancel();
+                            }}
+                            onChange={(event) => {
+                                setDraftName(event.target.value);
+                                setNameError("");
+                            }}
+                        />
 
-                    {nameError && (
-                        <span
-                            className="field-error"
-                            id={`edit-name-error-${device.id}`}
-                            role="alert"
-                        >
+                        {nameError && (
+                            <span
+                                className="field-error"
+                                id={`edit-name-error-${device.id}`}
+                                role="alert"
+                            >
                             {nameError}
                         </span>
-                    )}
-                </>
-            ) : (
-                <h2>
-                    <Link to={`/devices/${device.id}`}>{device.name}</Link>
+                        )}
+                    </>
+                ) : (
+                    <h2>
+                        <Link to={`/devices/${device.id}`}>{device.name}</Link>
                     </h2>
-            )}
+                )}
 
             <p>Platform: {device.platform}</p>
             <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
-            {!props.readOnly && (
+            {!props.readOnly && actions !== null && (
                 <div className="actions">
                     <button
                         disabled={isEditing}
@@ -107,14 +100,14 @@ export default function DeviceCard(props: DeviceCardProps) {
                     <button
                         className="danger"
                         disabled={isEditing}
-                        onClick={() => props.deleteDevice(device.id)}
+                        onClick={() => actions.deleteDevice(device.id)}
                     >
                         Delete
                     </button>
 
                     <button
                         disabled={isEditing}
-                        onClick={() => props.toggleDeviceStatus(device.id)}
+                        onClick={() => actions.toggleDeviceStatus(device.id)}
                     >
                         {device.isActive ? "Deactivate" : "Activate"}
                     </button>
