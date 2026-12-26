@@ -1,27 +1,45 @@
-import {useState} from "react";
-import type {Device} from "../types/device";
-import {Link} from "react-router";
+import { useState } from "react";
+import type { Device } from "../types/device";
+import { Link } from "react-router";
 
-type DeviceCardProps = {
+type DeviceCardBaseProps = {
     device: Device;
+};
+
+type DeviceCardReadOnlyProps = DeviceCardBaseProps & {
+    readOnly: true;
+};
+
+type DeviceCardEditableProps = DeviceCardBaseProps & {
+    readOnly?: false;
     deleteDevice: (id: string) => void;
     editDevice: (id: string, newName: string) => string;
     toggleDeviceStatus: (id: string) => void;
 };
 
+type DeviceCardProps = DeviceCardReadOnlyProps | DeviceCardEditableProps;
+
 const getDeviceStatusMessage = (isActive: boolean): string => {
     return isActive ? "Active" : "Inactive";
 };
 
-export default function DeviceCard({
-                                       device,
-                                       deleteDevice,
-                                       editDevice,
-                                       toggleDeviceStatus
-                                   }: DeviceCardProps) {
+export default function DeviceCard(props: DeviceCardProps) {
+    const { device } = props;
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
     const [nameError, setNameError] = useState("");
+
+    if (props.readOnly) {
+        return (
+            <article className="device-card">
+                <h2>{device.name}</h2>
+                <p>Platform: {device.platform}</p>
+                <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
+            </article>
+        );
+    }
+
+    const { deleteDevice, editDevice, toggleDeviceStatus } = props;
 
     function handleSave() {
         const error = editDevice(device.id, draftName);
@@ -52,9 +70,7 @@ export default function DeviceCard({
                         aria-label="Device name"
                         aria-invalid={Boolean(nameError)}
                         aria-describedby={
-                            nameError
-                                ? `edit-name-error-${device.id}`
-                                : undefined
+                            nameError ? `edit-name-error-${device.id}` : undefined
                         }
                         value={draftName}
                         autoFocus
@@ -75,24 +91,21 @@ export default function DeviceCard({
                             id={`edit-name-error-${device.id}`}
                             role="alert"
                         >
-                            {nameError}
-                        </span>
+              {nameError}
+            </span>
                     )}
                 </>
             ) : (
                 <h2>
                     <Link to={`/devices/${device.id}`}>{device.name}</Link>
-                    </h2>
+                </h2>
             )}
 
             <p>Platform: {device.platform}</p>
             <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
 
             <div className="actions">
-                <button
-                    disabled={isEditing}
-                    onClick={handleEdit}
-                >
+                <button disabled={isEditing} onClick={handleEdit}>
                     Edit
                 </button>
 
