@@ -3,6 +3,7 @@ import "./App.css";
 
 import DeviceFilters from "./components/DeviceFilters";
 import DeviceList from "./components/DeviceList";
+import {DeviceActionsContext} from "./context/DeviceActionsContext";
 import DeviceForm from "./components/DeviceForm";
 import Navbar from "./components/Navbar";
 
@@ -169,13 +170,12 @@ function App() {
                 onActivityChange={setActivityFilter}
             />
 
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext value={{deleteDevice, editDevice, toggleDeviceStatus}}>
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext>
         </main>
     );
 
