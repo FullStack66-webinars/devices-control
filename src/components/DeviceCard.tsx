@@ -1,35 +1,30 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
 import type {Device} from "../types/device";
 import {Link} from "react-router";
+import {DeviceActionsContext} from "../context/DeviceActionsContext";
 
 type DeviceCardProps = {
     device: Device;
-    readOnly?: false;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-} |
-    {
-        device: Device;
-        readOnly: true;
-    };
+    readOnly?: boolean;
+}
+
 
 const getDeviceStatusMessage = (isActive: boolean): string => {
     return isActive ? "Active" : "Inactive";
 };
 
-export default function DeviceCard(props: DeviceCardProps) {
-    const {device} = props
-    const [isEditing, setIsEditing] = useState(false);
+export default function DeviceCard({device, readOnly}: DeviceCardProps) {
+    const actions = useContext(DeviceActionsContext)
+        const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
     const [nameError, setNameError] = useState("");
 
     function handleSave() {
         if (
-            props.readOnly
+            readOnly || actions === null
         )
             return;
-        const error = props.editDevice(device.id, draftName);
+        const error = actions.editDevice(device.id, draftName);
         setNameError(error);
 
         if (!error) {
@@ -50,7 +45,7 @@ export default function DeviceCard(props: DeviceCardProps) {
     return (
         <article className="device-card">
 
-            {props.readOnly ?
+            {readOnly ?
                 <h2>{device.name}</h2> :
                 isEditing ? (
                 <>
@@ -95,7 +90,7 @@ export default function DeviceCard(props: DeviceCardProps) {
 
             <p>Platform: {device.platform}</p>
             <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
-            {!props.readOnly && (
+            {!readOnly && (
                 <div className="actions">
                     <button
                         disabled={isEditing}
@@ -107,14 +102,14 @@ export default function DeviceCard(props: DeviceCardProps) {
                     <button
                         className="danger"
                         disabled={isEditing}
-                        onClick={() => props.deleteDevice(device.id)}
+                        onClick={() => actions?.deleteDevice(device.id)}
                     >
                         Delete
                     </button>
 
                     <button
                         disabled={isEditing}
-                        onClick={() => props.toggleDeviceStatus(device.id)}
+                        onClick={() => actions?.toggleDeviceStatus(device.id)}
                     >
                         {device.isActive ? "Deactivate" : "Activate"}
                     </button>

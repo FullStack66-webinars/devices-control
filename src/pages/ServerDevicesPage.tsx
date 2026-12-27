@@ -1,15 +1,9 @@
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
-// import {QueryClientContext, useQueryClient} from "@tanstack/react-query";
-import {useServerDevices} from "../hooks/useServerDevices";
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            import {useServerDevices} from "../hooks/useServerDevices";
 
 
 export default function ServerDevicesPage() {
-    // const fromContext = useContext(QueryClientContext);
-    // const fromHook = useQueryClient();
-    // console.log(fromContext === fromHook);
-    // const [request, setRequest] = useState<RequestState>({status: 'loading'});
-
     const query = useServerDevices();
     const {data: devices, isPending, error, isFetching, isRefetchError} = query;
 
@@ -48,20 +42,13 @@ export default function ServerDevicesPage() {
                             Active devices: {activeDevice} {" · "}
                             Inactive devices: {inactiveDevice}
                         </p>
-                        {isFetching && (
-                            <div className="muted">
-                                <p>Updating...</p>
-                            </div>)
-                        }
-                        {isRefetchError && (
-                            <div className="muted">
-                                <p>Refresh failed. Showing previous data.</p>
-                            </div>)
-                        }
+                        {isFetching && <p className="muted">Updating...</p>}
+                        {isRefetchError && <p className='warning'>Refresh failed. Showing previous data.</p>}
                         <DeviceList
                             devices={devices}
                             emptyMessage="No devices found"
-                            readOnly/>
+                            readOnly
+                        />
                         <div className="actions">
                             <button onClick={reload} disabled={isFetching}>Refresh</button>
                         </div>

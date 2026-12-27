@@ -1,28 +1,19 @@
 import {useState, useEffect} from "react";
 import "./App.css";
-
 import DeviceFilters from "./components/DeviceFilters";
 import DeviceList from "./components/DeviceList";
 import DeviceForm from "./components/DeviceForm";
 import Navbar from "./components/Navbar";
-
 import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import {countActiveDevices, getVisibleDevices} from "./utils/deviceUtils";
-
-import type {
-    ActivityFilter,
-    Device,
-    DeviceErrors,
-    DeviceFormData
-} from "./types/device";
-
+import type {ActivityFilter, Device, DeviceErrors, DeviceFormData} from "./types/device";
 import {Route, Routes} from "react-router";
-
 import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import ServerDevicesPage from "./pages/ServerDevicesPage";
+import {DeviceActionsContext} from "./context/DeviceActionsContext";
 
 function App() {
     const [loaded] = useState(loadDevices);
@@ -169,13 +160,12 @@ function App() {
                 onActivityChange={setActivityFilter}
             />
 
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext value={{deleteDevice, editDevice, toggleDeviceStatus}}>
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext>
         </main>
     );
 
@@ -213,7 +203,7 @@ function App() {
                 <Route
                     path="/server-devices"
                     element={<ServerDevicesPage/>}
-                    />
+                />
                 <Route
                     path="*"
                     element={<NotFoundPage/>}
