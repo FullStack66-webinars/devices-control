@@ -1,18 +1,12 @@
-import {useState} from "react";
+import {useState, useContext} from "react";
 import type {Device} from "../types/device";
 import {Link} from "react-router";
+import {DeviceActionsContext} from "../context/DeviceActionsContext";
 
 type DeviceCardProps = {
     device: Device;
-    readOnly?: false;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-} |
-    {
-        device: Device;
-        readOnly: true;
-    };
+    readOnly?: boolean;
+}
 
 const getDeviceStatusMessage = (isActive: boolean): string => {
     return isActive ? "Active" : "Inactive";
@@ -23,13 +17,15 @@ export default function DeviceCard(props: DeviceCardProps) {
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
     const [nameError, setNameError] = useState("");
+    const actions = useContext(DeviceActionsContext);
 
     function handleSave() {
         if (
-            props.readOnly
+            props.readOnly || actions === null
         )
             return;
-        const error = props.editDevice(device.id, draftName);
+
+        const error = actions.editDevice(device.id, draftName);
         setNameError(error);
 
         if (!error) {
@@ -107,14 +103,14 @@ export default function DeviceCard(props: DeviceCardProps) {
                     <button
                         className="danger"
                         disabled={isEditing}
-                        onClick={() => props.deleteDevice(device.id)}
+                        onClick={() => actions?.deleteDevice(device.id)}
                     >
                         Delete
                     </button>
 
                     <button
                         disabled={isEditing}
-                        onClick={() => props.toggleDeviceStatus(device.id)}
+                        onClick={() => actions?.toggleDeviceStatus(device.id)}
                     >
                         {device.isActive ? "Deactivate" : "Activate"}
                     </button>
