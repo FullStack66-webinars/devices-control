@@ -13,7 +13,14 @@ export default function ServerDevicesPage() {
     // const [request, setRequest] = useState<RequestState>({status: 'loading'});
 
     const query = useServerDevices();
-    const {data: devices, isPending, error} = query;
+
+    const {
+        data: devices,
+        isPending,
+        error,
+        isFetching,
+        isRefetchError
+    } = query;
     const totalDevice = devices?.length ?? 0;
     const activeDevice = devices  ?countActiveDevices(devices) : 0
     const inactiveDevice = totalDevice - activeDevice
@@ -21,6 +28,7 @@ export default function ServerDevicesPage() {
         query.refetch();
     }
 
+    console.log(isFetching)
     return (
         <main className="page">
             <h1>Server Devices</h1>
@@ -52,8 +60,10 @@ export default function ServerDevicesPage() {
                             devices={devices}
                             emptyMessage="No devices found"
                             readOnly />
+                        {isFetching && <p>Updating...</p>}
+                        {isRefetchError && <p>Refresh failed. Showing previous data.</p>}
                         <div className="actions">
-                            <button onClick={reload}>Refresh</button>
+                            <button disabled={isFetching} onClick={reload}>Refresh</button>
                         </div>
 
                     </>
