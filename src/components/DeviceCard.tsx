@@ -27,8 +27,9 @@ export default function DeviceCard(props: DeviceCardProps) {
             props.readOnly
         )
             return;
-        if (actions === null)
+        if (!actions?.editDevice) {
             return;
+        }
         const error = actions.editDevice(device.id, draftName);
         setNameError(error);
 
@@ -107,20 +108,25 @@ export default function DeviceCard(props: DeviceCardProps) {
                     <button
                         className="danger"
                         disabled={isEditing}
-                        onClick={() => actions?.deleteDevice(device.id)}
+                        onClick={() => actions?.deleteDevice?.(device.id)}
                     >
                         Delete
                     </button>
 
-                    <button
-                        disabled={isEditing}
-                        onClick={() => actions?.toggleDeviceStatus(device.id)}
-                    >
-                        {device.isActive ? "Deactivate" : "Activate"}
-                    </button>
                 </div>
             )}
+            {!actions?.toggleDeviceStatus ?/*Спращиваем есть ли такая фугнкция в нашем контксте и делаем решение*/
+                ""
+                :
+                (<button
+                disabled={isEditing || actions?.statusIsPending}
+                onClick={() => actions?.toggleDeviceStatus?.(device.id)}
+                >
+                {device.isActive ? "Deactivate" : "Activate"}
+                </button>
+            /*Выносим кнопку за props.readOnly чтоб появилась так же и на серверной части*/
 
+                )}
 
         </article>
     );

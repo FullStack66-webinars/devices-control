@@ -16,6 +16,7 @@ export default function DeviceList(props: DeviceListProps): JSX.Element {
     }
 
     return (
+
         <div className="device-list">
             {devices.map((device) => (
                         <DeviceCard
