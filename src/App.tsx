@@ -24,6 +24,8 @@ import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import ServerDevicesPage from "./pages/ServerDevicesPage";
 
+import {DeviceActionsContext} from "./contexts/DeviceActionsContext";
+
 function App() {
     const [loaded] = useState(loadDevices);
     const [devices, setDevices] = useState<Device[]>(loaded.devices);
@@ -169,13 +171,14 @@ function App() {
                 onActivityChange={setActivityFilter}
             />
 
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext.Provider
+                value={{deleteDevice, editDevice, toggleDeviceStatus}}
+            >
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext.Provider>
         </main>
     );
 
