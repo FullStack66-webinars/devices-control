@@ -1,4 +1,6 @@
-
+import {useMutation} from "@tanstack/react-query";
+import {updateDevice} from "../api/devicesApi";
+import {DeviceActionsContext} from "../context/DeviceActionsContext";
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
 
@@ -7,6 +9,12 @@ import {useServerDevices} from "../hooks/useServerDevices";
 export default function ServerDevicesPage() {
 
     const query = useServerDevices();
+    const mutation = useMutation({mutationFn: updateDevice});
+
+    function toggleDeviceStatus(id: string, nextIsActive: boolean) {
+        mutation.mutate({id, isActive: nextIsActive});
+    }
+
     const {data: devices, isPending, error, isFetching, isRefetchError} = query;
     const totalDevice = devices?.length ?? 0;
     const activeDevice = devices  ?countActiveDevices(devices) : 0
@@ -56,10 +64,17 @@ export default function ServerDevicesPage() {
                                 </div>
                             )
                         }
-                        <DeviceList
-                            devices={devices}
-                            emptyMessage="No devices found"
-                            readOnly />
+                        {mutation.isError && (
+                            <p className="warning" role="alert">
+                                Could not update device status. {mutation.error.message}
+                            </p>
+                        )}
+                        <DeviceActionsContext.Provider value={{toggleDeviceStatus, isPending: mutation.isPending}}>
+                            <DeviceList
+                                devices={devices}
+                                emptyMessage="No devices found"
+                                readOnly />
+                        </DeviceActionsContext.Provider>
                         <div className="actions">
                             <button disabled={isFetching} onClick={reload}>Refresh</button>
                         </div>
