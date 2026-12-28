@@ -1,13 +1,12 @@
 import {useState} from "react";
 import type {Device} from "../types/device";
 import {Link} from "react-router";
+import {useBtnOperation} from "./OperationBtnContext";
 
 type DeviceCardProps = {
     device: Device;
     readOnly?: false;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
+
 } |
     {
         device: Device;
@@ -19,6 +18,7 @@ const getDeviceStatusMessage = (isActive: boolean): string => {
 };
 
 export default function DeviceCard(props: DeviceCardProps) {
+    const{editDevice, toggleDeviceStatus, deleteDevice } = useBtnOperation();
     const {device} = props
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
@@ -29,7 +29,7 @@ export default function DeviceCard(props: DeviceCardProps) {
             props.readOnly
         )
             return;
-        const error = props.editDevice(device.id, draftName);
+        const error = editDevice(device.id, draftName);
         setNameError(error);
 
         if (!error) {
@@ -107,14 +107,14 @@ export default function DeviceCard(props: DeviceCardProps) {
                     <button
                         className="danger"
                         disabled={isEditing}
-                        onClick={() => props.deleteDevice(device.id)}
+                        onClick={() => deleteDevice(device.id)}
                     >
                         Delete
                     </button>
 
                     <button
                         disabled={isEditing}
-                        onClick={() => props.toggleDeviceStatus(device.id)}
+                        onClick={() => toggleDeviceStatus(device.id)}
                     >
                         {device.isActive ? "Deactivate" : "Activate"}
                     </button>

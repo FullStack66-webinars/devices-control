@@ -23,10 +23,11 @@ import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import ServerDevicesPage from "./pages/ServerDevicesPage";
-
+import {useBtnOperation} from "./components/OperationBtnContext"
 function App() {
-    const [loaded] = useState(loadDevices);
-    const [devices, setDevices] = useState<Device[]>(loaded.devices);
+    const{loaded,devices,setDevices}=useBtnOperation();
+    // const [loaded] = useState(loadDevices);
+    // const [devices, setDevices] = useState<Device[]>(loaded.devices);
     const [canPersist, setCanPersist] = useState(loaded.canPersist);
     const [isFormOpen, setIsFormOpen] = useState(false);
 
@@ -48,33 +49,33 @@ function App() {
         }
     }, [devices, canPersist]);
 
-    function editDevice(id: string, newName: string): string {
-        const error = validateDeviceName(newName, devices, id);
-
-        if (error) {
-            return error;
-        }
-
-        const name = newName.trim();
-
-        setDevices(prev => prev.map(device =>
-            device.id === id ? {...device, name} : device
-        ));
-
-        return "";
-    }
-
-    function deleteDevice(id: string): void {
-        setDevices(prev => prev.filter(device => device.id !== id));
-    }
-
-    function toggleDeviceStatus(id: string): void {
-        setDevices(prev => prev.map(device =>
-            device.id === id
-                ? {...device, isActive: !device.isActive}
-                : device
-        ));
-    }
+    // function editDevice(id: string, newName: string): string {
+    //     const error = validateDeviceName(newName, devices, id);
+    //
+    //     if (error) {
+    //         return error;
+    //     }
+    //
+    //     const name = newName.trim();
+    //
+    //     setDevices(prev => prev.map(device =>
+    //         device.id === id ? {...device, name} : device
+    //     ));
+    //
+    //     return "";
+    // }
+    //
+    // function deleteDevice(id: string): void {
+    //     setDevices(prev => prev.filter(device => device.id !== id));
+    // }
+    //
+    // function toggleDeviceStatus(id: string): void {
+    //     setDevices(prev => prev.map(device =>
+    //         device.id === id
+    //             ? {...device, isActive: !device.isActive}
+    //             : device
+    //     ));
+    // }
 
     function addDevice(deviceData: DeviceFormData): DeviceErrors {
         const errors = validateDevice(deviceData, devices);
@@ -170,11 +171,9 @@ function App() {
             />
 
             <DeviceList
-                devices={visibleDevices}
+
                 emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
+
             />
         </main>
     );
@@ -203,10 +202,6 @@ function App() {
                     path="/devices/:id"
                     element={
                         <DevicesDetailPage
-                            devices={devices}
-                            toggleDeviceStatus={toggleDeviceStatus}
-                            editDevice={editDevice}
-                            deleteDevice={deleteDevice}
                         />
                     }
                 />

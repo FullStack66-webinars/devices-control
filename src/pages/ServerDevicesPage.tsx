@@ -1,4 +1,4 @@
-import {useEffect, useState, useContext} from "react";
+
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
 // import {QueryClientContext, useQueryClient} from "@tanstack/react-query";

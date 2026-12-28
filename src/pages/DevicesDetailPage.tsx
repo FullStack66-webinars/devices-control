@@ -1,13 +1,9 @@
 import {Link, useNavigate, useParams} from "react-router";
-import type {Device} from "../types/device";
-import {useState, type JSX} from "react";
 
-interface DevicesDetailPageProps {
-    devices: Device[];
-    toggleDeviceStatus: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    deleteDevice: (id: string) => void;
-}
+import {useState, type JSX} from "react";
+import {useBtnOperation} from "../components/OperationBtnContext";
+
+
 
 interface DeviceNameEditorProps {
     name: string;
@@ -64,9 +60,8 @@ function DeviceNameEditor({name, onSave}: DeviceNameEditorProps) {
     );
 }
 
-export default function DevicesDetailPage({
-    devices, toggleDeviceStatus, editDevice, deleteDevice
-}: DevicesDetailPageProps): JSX.Element {
+export default function DevicesDetailPage(): JSX.Element {
+    const { toggleDeviceStatus, editDevice, deleteDevice,devices } = useBtnOperation();
     const {id} = useParams();
     const navigate = useNavigate();
 
