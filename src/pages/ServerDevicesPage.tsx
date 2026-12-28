@@ -1,15 +1,20 @@
-import {useMutation} from "@tanstack/react-query";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
 import {updateDevice} from "../api/devicesApi";
 import {DeviceActionsContext} from "../context/DeviceActionsContext";
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
+import {devicesKey, useServerDevices} from "../hooks/useServerDevices";
 
-import {useServerDevices} from "../hooks/useServerDevices";
+
 
 export default function ServerDevicesPage() {
 
     const query = useServerDevices();
-    const mutation = useMutation({mutationFn: updateDevice});
+    const queryClient = useQueryClient();
+    const mutation = useMutation({
+        mutationFn: updateDevice,
+        onSuccess: () => queryClient.invalidateQueries({queryKey: devicesKey}),
+    });
 
     function toggleDeviceStatus(id: string, nextIsActive: boolean) {
         mutation.mutate({id, isActive: nextIsActive});

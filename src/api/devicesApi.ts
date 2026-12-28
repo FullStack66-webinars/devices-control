@@ -1,4 +1,4 @@
-import {Device} from "../types/device";
+import {Device, DeviceFormData, DeviceUpdate} from "../types/device";
 import {isDevice} from "../utils/deviceValidation";
 import {fetchJson} from "./fetchJson";
 
@@ -17,15 +17,33 @@ export function parseDevices(data: unknown): Device[] {
     return data;
 }
 
-export function updateDevice({id, isActive}: Pick<Device, "id" | "isActive">): Promise<Device> {
-    return fetchJson(url + encodeURIComponent(id), data => {
-        if (!isDevice(data)) {
-            throw new Error("Invalid device response");
-        }
-        return data;
-    }, {
+export function deleteDevice(id: string) : Promise<void> {
+    //TODO
+}
+
+export function createDevice(device: DeviceFormData) :  {
+    //TODO
+}
+
+function parseDevice(data: unknown): Device {
+    //TODO
+    return data;
+}
+
+export function updateDevice({id, name, isActive}: DeviceUpdate): Promise<Device> {
+    if(name === undefined && isActive === undefined) {
+        throw new Error(`Nothing to update device with id ${id}`);
+    }
+    if(name !== undefined && typeof name !== "string") {
+        throw new Error(`Invalid name ${name}`);
+    }
+    if(isActive !== undefined && typeof isActive !== "boolean") {
+        throw new Error(`Invalid isActive ${isActive}`);
+    }
+
+    return fetchJson(url + encodeURIComponent(id), parseDevice, {
         method: "PATCH",
         headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({isActive})
+        body: JSON.stringify({name, isActive})
     });
 }

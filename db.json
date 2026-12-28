@@ -1,10 +1,32 @@
 {
   "devices": [
-    { "id": "srv-1", "name": "Server Pixel", "platform": "Android", "isActive": true },
-    { "id": "srv-2", "name": "Server MacBook", "platform": "macOS", "isActive": false },
-    { "id": "srv-3", "name": "Server ThinkPad-1", "platform": "Linux", "isActive": true }],
+    {
+      "id": "srv-1",
+      "name": "Server Pixel",
+      "platform": "Android",
+      "isActive": true
+    },
+    {
+      "id": "srv-2",
+      "name": "Server MacBook",
+      "platform": "macOS",
+      "isActive": false
+    },
+    {
+      "id": "srv-3",
+      "name": "Server ThinkPad-1",
+      "platform": "Linux",
+      "isActive": false
+    }
+  ],
   "empty": [],
   "broken": [
-    { "id": "bad-1", "name": "Test phone", "platform": "Android", "isActive": "false" }
-  ]
+    {
+      "id": "bad-1",
+      "name": "Test phone",
+      "platform": "Android",
+      "isActive": "false"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }

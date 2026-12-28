@@ -7,11 +7,9 @@ export type Device = {
     isActive: boolean;
 };
 
-export type DeviceFormData = {
-    name: string;
-    platform: Platform;
-    isActive: boolean;
-};
+export type DeviceFormData = Omit<Device, 'id'>;
+
+export type DeviceUpdate = Pick<Device, "id"> & Partial<Pick<Device, "name" | "isActive">>;
 
 export type DeviceErrors = {
     name?: string;

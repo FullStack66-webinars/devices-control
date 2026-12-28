@@ -1,7 +1,7 @@
 import {useQuery} from "@tanstack/react-query";
 import {getDevices} from "../api/devicesApi";
 
-const devicesKey = ["server-devices"];
+export const devicesKey = ["server-devices"];
 
 export function useServerDevices() {
     return useQuery({
