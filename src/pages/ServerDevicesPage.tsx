@@ -1,16 +1,10 @@
-import {useEffect, useState, useContext} from "react";
+
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
-// import {QueryClientContext, useQueryClient} from "@tanstack/react-query";
+
 import {useServerDevices} from "../hooks/useServerDevices";
 
-
-
 export default function ServerDevicesPage() {
-    // const fromContext = useContext(QueryClientContext);
-    // const fromHook = useQueryClient();
-    // console.log(fromContext === fromHook);
-    // const [request, setRequest] = useState<RequestState>({status: 'loading'});
 
     const query = useServerDevices();
     const {data: devices, isPending, error, isFetching, isRefetchError} = query;
