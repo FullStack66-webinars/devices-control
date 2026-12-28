@@ -1,18 +1,12 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
+import {DeviceActionsContext} from "../context/DeviceActionsContext";
 import type {Device} from "../types/device";
 import {Link} from "react-router";
 
 type DeviceCardProps = {
     device: Device;
-    readOnly?: false;
-    deleteDevice: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
-    toggleDeviceStatus: (id: string) => void;
-} |
-    {
-        device: Device;
-        readOnly: true;
-    };
+    readOnly?: boolean;
+};
 
 const getDeviceStatusMessage = (isActive: boolean): string => {
     return isActive ? "Active" : "Inactive";
@@ -20,16 +14,14 @@ const getDeviceStatusMessage = (isActive: boolean): string => {
 
 export default function DeviceCard(props: DeviceCardProps) {
     const {device} = props
+    const actions = useContext(DeviceActionsContext);
     const [isEditing, setIsEditing] = useState(false);
     const [draftName, setDraftName] = useState(device.name);
     const [nameError, setNameError] = useState("");
 
     function handleSave() {
-        if (
-            props.readOnly
-        )
-            return;
-        const error = props.editDevice(device.id, draftName);
+        if (props.readOnly || !actions?.editDevice) return;
+        const error = actions.editDevice(device.id, draftName);
         setNameError(error);
 
         if (!error) {
@@ -95,33 +87,30 @@ export default function DeviceCard(props: DeviceCardProps) {
 
             <p>Platform: {device.platform}</p>
             <p>Status: {getDeviceStatusMessage(device.isActive)}</p>
-            {!props.readOnly && (
+            {actions && (
                 <div className="actions">
+                    {!props.readOnly && actions.editDevice && (
+                        <button disabled={isEditing} onClick={handleEdit}>
+                            Edit
+                        </button>
+                    )}
+                    {!props.readOnly && actions.deleteDevice && (
+                        <button
+                            className="danger"
+                            disabled={isEditing}
+                            onClick={() => actions.deleteDevice?.(device.id)}
+                        >
+                            Delete
+                        </button>
+                    )}
                     <button
-                        disabled={isEditing}
-                        onClick={handleEdit}
-                    >
-                        Edit
-                    </button>
-
-                    <button
-                        className="danger"
-                        disabled={isEditing}
-                        onClick={() => props.deleteDevice(device.id)}
-                    >
-                        Delete
-                    </button>
-
-                    <button
-                        disabled={isEditing}
-                        onClick={() => props.toggleDeviceStatus(device.id)}
+                        disabled={isEditing || actions.isPending}
+                        onClick={() => actions.toggleDeviceStatus(device.id, !device.isActive)}
                     >
                         {device.isActive ? "Deactivate" : "Activate"}
                     </button>
                 </div>
             )}
-
-
         </article>
     );
 }

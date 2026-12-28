@@ -16,3 +16,16 @@ export function parseDevices(data: unknown): Device[] {
 
     return data;
 }
+
+export function updateDevice({id, isActive}: Pick<Device, "id" | "isActive">): Promise<Device> {
+    return fetchJson(url + encodeURIComponent(id), data => {
+        if (!isDevice(data)) {
+            throw new Error("Invalid device response");
+        }
+        return data;
+    }, {
+        method: "PATCH",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({isActive})
+    });
+}
