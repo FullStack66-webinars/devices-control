@@ -10,6 +10,8 @@ import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import {countActiveDevices, getVisibleDevices} from "./utils/deviceUtils";
 
+import {DeviceActionsContext} from "./context/DeviceActionsContext";
+
 import type {
     ActivityFilter,
     Device,
@@ -169,13 +171,18 @@ function App() {
                 onActivityChange={setActivityFilter}
             />
 
-            <DeviceList
-                devices={visibleDevices}
-                emptyMessage={emptyMessage}
-                deleteDevice={deleteDevice}
-                editDevice={editDevice}
-                toggleDeviceStatus={toggleDeviceStatus}
-            />
+            <DeviceActionsContext.Provider
+                value={{
+                    deleteDevice,
+                    editDevice,
+                    toggleDeviceStatus,
+                }}
+            >
+                <DeviceList
+                    devices={visibleDevices}
+                    emptyMessage={emptyMessage}
+                />
+            </DeviceActionsContext.Provider>
         </main>
     );
 
