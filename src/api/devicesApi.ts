@@ -17,16 +17,27 @@ export function parseDevices(data: unknown): Device[] {
     return data;
 }
 
-export function deleteDevice(id: string) : Promise<void> {
-    //TODO
+export async function deleteDevice(id: string) : Promise<void> {
+    const response = await fetch(url+encodeURIComponent(id), {
+        method: 'DELETE',
+    });
+    if (!response.ok) {
+        throw new Error(`Could not delete ${id}: HTTP ${response.status}`);
+    }
 }
 
-export function createDevice(device: DeviceFormData) :  {
-    //TODO
+export function createDevice(device: DeviceFormData) : Promise<Device> {
+    return fetchJson(url, parseDevice, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(device)
+    });
 }
 
 function parseDevice(data: unknown): Device {
-    //TODO
+    if (!isDevice(data)) {
+        throw new Error("Invalid device");
+    }
     return data;
 }
 
