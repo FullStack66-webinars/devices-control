@@ -25,7 +25,7 @@ import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import ServerDevicesPage from "./pages/ServerDevicesPage";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {updateDevice} from "./api/devicesApi";
+import {deleteDevice as deleteDeviceRequest, updateDevice} from "./api/devicesApi";
 
 
 function App() {
@@ -36,6 +36,10 @@ function App() {
         mutationFn: updateDevice,
         onSuccess: () => queryClient.invalidateQueries({queryKey: devicesKey}),
     });
+    const deleteMutation = useMutation({
+        mutationFn: deleteDeviceRequest,
+        onSuccess: () => queryClient.invalidateQueries({queryKey: devicesKey}),
+    })
     const [isFormOpen, setIsFormOpen] = useState(false);
 
     const [activityFilter, setActivityFilter] =
@@ -67,7 +71,7 @@ function App() {
     }
 
     function deleteDevice(id: string): void {
-        setDevices(prev => prev.filter(device => device.id !== id));
+        deleteMutation.mutate(id);
     }
 
     function toggleDeviceStatus(id: string, nextIsActive: boolean) {
