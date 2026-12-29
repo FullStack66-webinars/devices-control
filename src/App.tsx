@@ -54,20 +54,19 @@ function App() {
         console.log(document.title);
     }, [activeDeviceCount]);
 
-    function editDevice(id: string, newName: string): string {
+    async function editDevice(id: string, newName: string): Promise<string> {
         const error = validateDeviceName(newName, devices, id);
 
         if (error) {
             return error;
         }
 
-        const name = newName.trim();
-
-        setDevices(prev => prev.map(device =>
-            device.id === id ? {...device, name} : device
-        ));
-
-        return "";
+        try {
+            await updateMutation.mutateAsync({id, name: newName.trim()});
+            return "";
+        } catch {
+            return "Could not save the name. Please try again.";
+        }
     }
 
     function deleteDevice(id: string): void {

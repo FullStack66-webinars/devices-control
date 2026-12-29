@@ -19,9 +19,9 @@ export default function DeviceCard(props: DeviceCardProps) {
     const [draftName, setDraftName] = useState(device.name);
     const [nameError, setNameError] = useState("");
 
-    function handleSave() {
+    async function handleSave() {
         if (props.readOnly || !actions?.editDevice) return;
-        const error = actions.editDevice(device.id, draftName);
+        const error = await actions.editDevice(device.id, draftName);
         setNameError(error);
 
         if (!error) {
