@@ -1,10 +1,17 @@
 import DeviceList from "../components/DeviceList";
 import {countActiveDevices} from "../utils/deviceUtils";
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            import {useServerDevices} from "../hooks/useServerDevices";
+import {useServerDevices} from "../hooks/useServerDevices";
+import {useMutation} from "@tanstack/react-query";
+import {updateDevice} from "../api/devicesApi";
+import {DeviceActionsContext} from "../context/DeviceActionsContext";
 
 
 export default function ServerDevicesPage() {
     const query = useServerDevices();
+    const mutation = useMutation({
+        mutationFn: updateDevice
+    });
+
     const {data: devices, isPending, error, isFetching, isRefetchError} = query;
 
     const totalDevice = devices?.length ?? 0;
@@ -13,6 +20,10 @@ export default function ServerDevicesPage() {
 
     function reload() {
         query.refetch();
+    }
+
+    function toggleDeviceStatus(id: string, nextIsActive: boolean) {
+        mutation.mutate({id, isActive: nextIsActive});
     }
 
     return (
@@ -44,11 +55,15 @@ export default function ServerDevicesPage() {
                         </p>
                         {isFetching && <p className="muted">Updating...</p>}
                         {isRefetchError && <p className='warning'>Refresh failed. Showing previous data.</p>}
-                        <DeviceList
-                            devices={devices}
-                            emptyMessage="No devices found"
-                            readOnly
-                        />
+                        {mutation.isError && (
+                            <p className="warning">Could not update device status. {mutation.error.message}</p>
+                        )}
+                        <DeviceActionsContext value={{toggleDeviceStatus, isPending: mutation.isPending}}>
+                            <DeviceList
+                                devices={devices}
+                                emptyMessage="No devices found"
+                                readOnly/>
+                        </DeviceActionsContext>
                         <div className="actions">
                             <button onClick={reload} disabled={isFetching}>Refresh</button>
                         </div>
