@@ -4,7 +4,7 @@ import type {DeviceErrors, DeviceFormData} from "../types/device";
 import type {ChangeEvent, SubmitEvent} from "react";
 
 type DeviceFormProps = {
-    onAdd:(data:DeviceFormData) => DeviceErrors;
+    onAdd:(data:DeviceFormData) => Promise<DeviceErrors>;
     onCancel: () => void;
 }
 
@@ -17,9 +17,9 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
 
     const [errors, setErrors] = useState<DeviceErrors>({});
 
-    function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
+    async function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
         event.preventDefault();
-        setErrors(onAdd(formData));
+        setErrors(await onAdd(formData));
     }
 
     function handleChange(event: ChangeEvent<HTMLInputElement | HTMLSelectElement>): void {
@@ -94,6 +94,9 @@ export default function DeviceForm({onAdd, onCancel}: DeviceFormProps) {
                     <span className="field-error" id="isActive-error" role="alert">{errors.isActive}</span>
                 )}
             </p>
+            {errors.form && (
+                <p className="field-error" role="alert">{errors.form}</p>
+            )}
             <div className="actions">
                 <button type="submit">Add device</button>
                 <button type="button"

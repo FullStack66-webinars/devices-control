@@ -13,7 +13,6 @@ import {devicesKey, useServerDevices} from "./hooks/useServerDevices";
 
 import type {
     ActivityFilter,
-    Device,
     DeviceErrors,
     DeviceFormData
 } from "./types/device";
@@ -25,7 +24,7 @@ import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import ServerDevicesPage from "./pages/ServerDevicesPage";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
-import {deleteDevice as deleteDeviceRequest, updateDevice} from "./api/devicesApi";
+import {deleteDevice as deleteDeviceRequest, updateDevice, createDevice} from "./api/devicesApi";
 
 
 function App() {
@@ -39,7 +38,13 @@ function App() {
     const deleteMutation = useMutation({
         mutationFn: deleteDeviceRequest,
         onSuccess: () => queryClient.invalidateQueries({queryKey: devicesKey}),
+    });
+
+    const createMutation = useMutation({
+        mutationFn: createDevice,
+        onSuccess: () => queryClient.invalidateQueries({queryKey: devicesKey}),
     })
+
     const [isFormOpen, setIsFormOpen] = useState(false);
 
     const [activityFilter, setActivityFilter] =
@@ -77,24 +82,26 @@ function App() {
        updateMutation.mutate({id, isActive: nextIsActive});
     }
 
-    function addDevice(deviceData: DeviceFormData): DeviceErrors {
+    async function addDevice(deviceData: DeviceFormData): Promise<DeviceErrors> {
         const errors = validateDevice(deviceData, devices);
 
         if (Object.keys(errors).length > 0) {
             return errors;
         }
 
-        const newDevice: Device = {
-            id: crypto.randomUUID(),
+        const newDevice: DeviceFormData = {
             name: deviceData.name.trim(),
             platform: deviceData.platform,
             isActive: deviceData.isActive,
         };
 
-        setDevices(prev => [...prev, newDevice]);
-        setIsFormOpen(false);
-
-        return errors;
+        try {
+            await createMutation.mutateAsync(newDevice);
+            setIsFormOpen(false);
+            return {}
+        } catch {
+            return {form: "Could not add the device. Please try again."};
+        }
     }
 
     const visibleDevices = getVisibleDevices(

@@ -15,6 +15,7 @@ export type DeviceErrors = {
     name?: string;
     platform?: string;
     isActive?: string;
+    form?: string;
 };
 
 export type ActivityFilter = "all" | "active" | "inactive";
