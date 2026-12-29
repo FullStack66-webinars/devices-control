@@ -7,9 +7,9 @@ import {DeviceActionsContext} from "./context/DeviceActionsContext";
 import DeviceForm from "./components/DeviceForm";
 import Navbar from "./components/Navbar";
 
-import {loadDevices, saveDevices} from "./utils/deviceStorage";
 import {validateDevice, validateDeviceName} from "./utils/deviceValidation";
 import {countActiveDevices, getVisibleDevices} from "./utils/deviceUtils";
+import {devicesKey, useServerDevices} from "./hooks/useServerDevices";
 
 import type {
     ActivityFilter,
@@ -24,11 +24,18 @@ import NotFoundPage from "./pages/NotFoundPage";
 import DevicesDetailPage from "./pages/DevicesDetailPage";
 import SummaryPage from "./pages/SummaryPage";
 import ServerDevicesPage from "./pages/ServerDevicesPage";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
+import {updateDevice} from "./api/devicesApi";
+
 
 function App() {
-    const [loaded] = useState(loadDevices);
-    const [devices, setDevices] = useState<Device[]>(loaded.devices);
-    const [canPersist, setCanPersist] = useState(loaded.canPersist);
+    const query = useServerDevices();
+    const devices = query.data ?? [];
+    const queryClient = useQueryClient();
+    const updateMutation = useMutation({
+        mutationFn: updateDevice,
+        onSuccess: () => queryClient.invalidateQueries({queryKey: devicesKey}),
+    });
     const [isFormOpen, setIsFormOpen] = useState(false);
 
     const [activityFilter, setActivityFilter] =
@@ -42,12 +49,6 @@ function App() {
         document.title = `Active devices: ${activeDeviceCount}`;
         console.log(document.title);
     }, [activeDeviceCount]);
-
-    useEffect(() => {
-        if (canPersist) {
-            saveDevices(devices);
-        }
-    }, [devices, canPersist]);
 
     function editDevice(id: string, newName: string): string {
         const error = validateDeviceName(newName, devices, id);
@@ -69,12 +70,8 @@ function App() {
         setDevices(prev => prev.filter(device => device.id !== id));
     }
 
-    function toggleDeviceStatus(id: string): void {
-        setDevices(prev => prev.map(device =>
-            device.id === id
-                ? {...device, isActive: !device.isActive}
-                : device
-        ));
+    function toggleDeviceStatus(id: string, nextIsActive: boolean) {
+       updateMutation.mutate({id, isActive: nextIsActive});
     }
 
     function addDevice(deviceData: DeviceFormData): DeviceErrors {
@@ -97,18 +94,6 @@ function App() {
         return errors;
     }
 
-    function enableSaving() {
-        const confirmed = window.confirm(
-            "The old saved data will be replaced with the current list. Continue?"
-        );
-
-        if (!confirmed) {
-            return;
-        }
-
-        setCanPersist(true);
-    }
-
     const visibleDevices = getVisibleDevices(
         devices,
         searchQuery,
@@ -126,21 +111,6 @@ function App() {
                 <h1>My devices</h1>
                 <p className="muted">Control devices</p>
             </header>
-
-            {
-                !canPersist && (
-                    <div className="warning">
-                        <p>
-                            Saved devices could not be loaded.
-                            Your changes are not being saved right now.
-                        </p>
-
-                        <button onClick={enableSaving}>
-                            Continue saving
-                        </button>
-                    </div>
-                )
-            }
 
             {
                 !isFormOpen && (
