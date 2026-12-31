@@ -104,6 +104,20 @@ function App() {
         }
     }
 
+    if(query.isPending){
+        return <p>Loading device...</p>;
+    }
+
+    if (query.data === undefined) {
+        return (
+            <main className="page">
+                <p className="warning">Could not load devices.</p>
+                <button onClick={() => query.refetch()}>Retry</button>
+            </main>
+
+        );
+    }
+
     const visibleDevices = getVisibleDevices(
         devices,
         searchQuery,
