@@ -4,14 +4,14 @@ import {useState, type JSX} from "react";
 
 interface DevicesDetailPageProps {
     devices: Device[];
-    toggleDeviceStatus: (id: string) => void;
-    editDevice: (id: string, newName: string) => string;
+    toggleDeviceStatus: (id: string, nextIsActive: boolean) => void;
+    editDevice: (id: string, newName: string) => Promise<string>;
     deleteDevice: (id: string) => void;
 }
 
 interface DeviceNameEditorProps {
     name: string;
-    onSave: (name: string) => string;
+    onSave: (name: string) => Promise<string>;
 }
 
 function DeviceNameEditor({name, onSave}: DeviceNameEditorProps) {
@@ -32,9 +32,9 @@ function DeviceNameEditor({name, onSave}: DeviceNameEditorProps) {
     }
 
     return (
-        <form onSubmit={(event) => {
+        <form onSubmit={async (event) => {
             event.preventDefault();
-            const message = onSave(draft);
+            const message = await onSave(draft);
             setError(message);
             if (!message) setDraft(null);
         }}>
@@ -99,7 +99,7 @@ export default function DevicesDetailPage({
             <p>Platform: {device.platform}</p>
             <p>Status: {device.isActive ? "Active" : "Inactive"}</p>
             <div className="actions">
-                <button type="button" onClick={() => toggleDeviceStatus(device.id)}>
+                <button type="button" onClick={() => toggleDeviceStatus(device.id, !device.isActive)}>
                     {device.isActive ? "Deactivate" : "Activate"}
                 </button>
                 <button type="button" className="danger" onClick={handleDelete}>
