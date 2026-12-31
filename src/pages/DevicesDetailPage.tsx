@@ -6,7 +6,7 @@ interface DevicesDetailPageProps {
     devices: Device[];
     toggleDeviceStatus: (id: string, nextIsActive: boolean) => void;
     editDevice: (id: string, newName: string) => Promise<string>;
-    deleteDevice: (id: string) => void;
+    deleteDevice: (id: string) => Promise<boolean>;
 }
 
 interface DeviceNameEditorProps {
@@ -69,6 +69,7 @@ export default function DevicesDetailPage({
 }: DevicesDetailPageProps): JSX.Element {
     const {id} = useParams();
     const navigate = useNavigate();
+    const [deleteError, setDeleteError] = useState("");
 
     const device = devices.find((device) => device.id === id);
     if (device === undefined) {
@@ -81,9 +82,13 @@ export default function DevicesDetailPage({
         );
     }
 
-    const handleDelete = () => {
-        deleteDevice(device.id);
-        navigate("/", {replace: true});
+    const handleDelete = async () => {
+        const isDeleted = await deleteDevice(device.id);
+        if (isDeleted) {
+            navigate("/", {replace: true});
+        } else {
+            setDeleteError("Could not delete the device. Please try again.");
+        }
     };
 
     return (
@@ -106,6 +111,7 @@ export default function DevicesDetailPage({
                     Delete
                 </button>
             </div>
+            {deleteError && <p className="warning" role="alert">{deleteError}</p>}
             <Link className="link" to="/">Back to devices</Link>
         </main>
     );

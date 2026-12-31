@@ -74,8 +74,13 @@ function App() {
         }
     }
 
-    function deleteDevice(id: string): void {
-        deleteMutation.mutate(id);
+    async function deleteDevice(id: string): Promise<boolean> {
+        try {
+            await deleteMutation.mutateAsync(id);
+            return true;
+        } catch {
+            return false;
+        }
     }
 
     function toggleDeviceStatus(id: string, nextIsActive: boolean) {
